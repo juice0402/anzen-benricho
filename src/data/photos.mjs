@@ -51,5 +51,6 @@ export const PHOTO = {
   'ym-kourei-tentou-minaoshi': '明るい廊下の壁の手すりと、ふちに黄色い滑り止めを付けた低い段差',
   'ym-youtsu-omosa-meyasu': '倉庫の通路に置いた平台車と、その上にのせた段ボール箱',
   'ym-kagosha-anzen': '明るい通路に止めた、空のカゴ車',
+  'ym-iinkai-50nin-miman': '休憩室の丸いテーブルに置いた、配る資料の束とファイル',
 };
 export const photoBase = (k) => `/img/photo/${k}`;
