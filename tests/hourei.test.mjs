@@ -64,3 +64,43 @@ test('資格の更新：年数と出典がある', () => {
     for (const x of s.src) assert.match(x.u, /^https:\/\//, x.t);
   }
 });
+
+// 施行日をカレンダーに入れる（#139）：これからの改正だけリンクと .ics
+test('法改正：施行日の .ics はこれからの改正だけ・リンクもこれからだけ', async () => {
+  const { shikouIcs, shikouTargets } = await import('../src/koyomi.mjs');
+  const { shikouPath } = await import('../src/data/hourei.mjs');
+  const { default: houreiPages } = await import('../src/pages/hourei.mjs');
+  const today = '2026-10-22';
+  const targets = shikouTargets(today);
+  assert.ok(targets.length > 0 && targets.length < HOUREI.length);
+  const pages = houreiPages(today);
+  for (const h of HOUREI) {
+    const done = inForce(h, today);
+    assert.equal(targets.includes(h), !done, `${h.slug} の .ics`);
+    const p = pages.find((x) => x.path === `/hourei/${h.slug}/`);
+    const facts = p.html.match(/<dl class="hr-facts">[\s\S]*?<\/dl>/)[0];
+    assert.equal(facts.includes(`href="${shikouPath(h)}"`), !done, `${h.slug} のリンク`);
+    if (!done) assert.match(facts, /<dd class="hr-day[^"]*">[^<]*<span class="hr-st">これから<\/span><a class="hr-ics np" href="[^"]+">施行日をカレンダーに入れる<\/a><\/dd>/);
+  }
+  const now = new Date(Date.UTC(2026, 10, 30, 0, 0, 0));
+  for (const h of targets) {
+    const s = shikouIcs(h, now);
+    assert.ok(s.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:'));
+    assert.ok(s.endsWith('END:VCALENDAR\r\n'));
+    assert.ok(!/[^\r]\n/.test(s), '改行は CRLF');
+    for (const l of s.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, `75オクテットをこえる行: ${l}`);
+    const un = s.replace(/\r\n /g, '');
+    assert.equal(un.match(/BEGIN:VEVENT/g).length, 1);
+    assert.match(un, new RegExp(`\\r\\nDTSTART;VALUE=DATE:${h.date.replace(/-/g, '')}\\r\\n`));
+    const d = new Date(Number(h.date.slice(0, 4)), Number(h.date.slice(5, 7)) - 1, Number(h.date.slice(8, 10)) + 1);
+    const next = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    assert.match(un, new RegExp(`\\r\\nDTEND;VALUE=DATE:${next}\\r\\n`));
+    assert.ok(un.includes(`\r\nSUMMARY:施行：${h.title.replace(/[\;,]/g, (c) => '\\' + c)}\r\n`), `${h.slug} SUMMARY`);
+    assert.ok(un.includes(`\r\nUID:hourei-${h.slug}@anzen-benricho.com\r\n`), `${h.slug} UID`);
+    assert.ok(un.includes(`DESCRIPTION:https://anzen-benricho.com/hourei/${h.slug}/\\n施行日や中身は`), `${h.slug} DESCRIPTION`);
+    assert.ok(!un.includes('VALARM'), '通知は入れない');
+  }
+  // 作り直しても UID は同じ
+  const h = targets[0];
+  assert.equal(shikouIcs(h, now).match(/UID:.+/)[0], shikouIcs(h, new Date()).match(/UID:.+/)[0]);
+});

@@ -14,3 +14,7 @@ https://:version.:project.pages.dev/*
 # カレンダーの購読（#42）
 /calendar.ics
   Content-Type: text/calendar; charset=utf-8
+
+# 法改正の施行日を1件だけ入れる（#139）
+/hourei/*/shikou.ics
+  Content-Type: text/calendar; charset=utf-8

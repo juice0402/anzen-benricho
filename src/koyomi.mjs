@@ -2,7 +2,7 @@
 // 暦の年は「その月が次に来る年」（作り直しの日の月は今年）。運動のデータは src/data/koyomi.mjs
 import { createHash } from 'node:crypto';
 import { KOYOMI } from './data/koyomi.mjs';
-import { HOUREI, houreiPath, todayJst } from './data/hourei.mjs';
+import { HOUREI, HOUREI_NOTE, houreiPath, inForce, todayJst } from './data/hourei.mjs';
 import { SITE } from './site.mjs';
 import { esc } from './layout.mjs';
 import { icsDay, icsStamp, icsText, icsFold } from './client/ics.mjs';
@@ -127,5 +127,17 @@ export function calendarIcs({ themes, now = new Date() }) {
       `SUMMARY:${icsText(e.sum)}`, `DESCRIPTION:${icsText(e.desc)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+
+// /hourei/<改正>/shikou.ics：その改正の施行日だけの終日の予定1つ（まだ施行されていない改正だけ・#139）
+// UID は改正ごとに決まった形（作り直しても同じ）。通知（VALARM）は入れない
+export const shikouTargets = (today = todayJst()) => HOUREI.filter((h) => !inForce(h, today));
+export function shikouIcs(h, now = new Date()) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//anzen-benricho.com//hourei//JA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', `UID:hourei-${h.slug}@${HOST}`, `DTSTAMP:${icsStamp(now)}`,
+    `DTSTART;VALUE=DATE:${icsDay(toDate(h.date))}`, `DTEND;VALUE=DATE:${icsDay(toDate(addDays(h.date, 1)))}`,
+    `SUMMARY:${icsText(`施行：${h.title}`)}`, `DESCRIPTION:${icsText(`${SITE.url}${houreiPath(h)}\n${HOUREI_NOTE}`)}`,
+    'TRANSP:TRANSPARENT', 'END:VEVENT', 'END:VCALENDAR'];
   return lines.map(icsFold).join('\r\n') + '\r\n';
 }

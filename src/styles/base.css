@@ -139,6 +139,7 @@ button { font: inherit; color: inherit; }
 .hr-facts dt { font-size: 13px; }
 .hr-facts dd { margin: 0; font-size: 15px; }
 .hr-facts .hr-day { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hr-facts .hr-ics { display: block; width: fit-content; font-size: 15px; font-weight: 400; padding: 4px 0; }
 .hr-change { display: grid; gap: 8px; }
 .back a { display: inline-block; padding: 8px 0; }
 

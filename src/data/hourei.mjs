@@ -301,6 +301,10 @@ export const HOUREI = [
 ];
 
 export const houreiPath = (h) => `/hourei/${h.slug}/`;
+// 施行日だけを入れる .ics（まだ施行されていない改正だけビルドで作る・#139）
+export const shikouPath = (h) => `${houreiPath(h)}shikou.ics`;
+// 出典の下と .ics の説明に出す1文
+export const HOUREI_NOTE = '施行日や中身は変わることがあります。厚生労働省や労働局の公式ページで確認してください。';
 export const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
   return `${y}年${m}月${d}日`;
