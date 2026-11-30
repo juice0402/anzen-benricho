@@ -231,7 +231,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-17）
 
-### [ ] 法改正のページに「施行日をカレンダーに入れる」
+### [x] 法改正のページに「施行日をカレンダーに入れる」（#139）
 - やること：法改正のページ `/hourei/<改正>/`（src/pages/hourei.mjs の detail）の、まだ施行されていない改正だけ、上の表（hr-facts）の施行日の下に「施行日をカレンダーに入れる」の文字のリンクを1つ出す。リンク先はビルドで作る `/hourei/<slug>/shikou.ics`（終日の予定1つ。SUMMARY は「施行：<改正の題>」、DESCRIPTION はページの URL と NOTE の1文。DTEND は施行日の翌日（koyomi.mjs の `DTEND;VALUE=DATE` と同じ）。書き出しは scripts/build.mjs で calendar.ics と同じく `writeFileSync` で（フォルダは `mkdirSync` の recursive で作る）。作り方は src/koyomi.mjs の calendarIcs と同じく src/client/ics.mjs の icsDay・icsStamp・icsText・icsFold を使う）。public/_headers に `/hourei/*/shikou.ics` の Content-Type（text/calendar; charset=utf-8。/calendar.ics と同じ）を足す
 - できあがりの条件：`npm run check` が緑。tests/hourei.test.mjs に、施行済みの改正にはリンクも .ics もない・これからの改正には .ics があり DTSTART がデータの date と同じ・SUMMARY に題が入る・行の長さが75オクテット以内（icsFold）、を足した。ics の形は tests/ics.test.mjs のいまの決まりに合う。.ics はサイトマップに入れない。スマホ（390×660）で上の表の高さが大きく変わっていないことをスクショで見た
 - 決まったこと：楽しさの7つの②「呼び戻せる入口（カレンダーの購読など）」（連絡 C-016・claude/site-principles.md の「楽しさで、わざわざ来てもらう」）。法改正のページは押されている（claude/search-data-anzen.md の 11/11 の回：/hourei/ 6ページ・34表示・2クリック、/hourei/kagaku-2027/ 3.3位・2クリック）。施行日はもう /calendar.ics の購読にも入っている（src/koyomi.mjs）ので、このリンクは1件だけ入れたい人のためのもの。外のスクリプトは読まない・何も送らない（CLAUDE.md）

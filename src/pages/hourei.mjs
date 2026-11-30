@@ -4,10 +4,9 @@
 import { page, esc, script, adSlot } from '../layout.mjs';
 import { SITE } from '../site.mjs';
 import { bandHead, yomiBackLi, yomiBackSec, faqSec } from '../parts.mjs';
-import { HOUREI, HOUREI_CHECKED, CONDS, houreiPath, fmtDate, inForce, todayJst } from '../data/hourei.mjs';
+import { HOUREI, HOUREI_CHECKED, HOUREI_NOTE as NOTE, CONDS, houreiPath, shikouPath, fmtDate, inForce, todayJst } from '../data/hourei.mjs';
 import { houreiDesc, houreiListDesc } from '../describe.mjs';
 
-const NOTE = '施行日や中身は変わることがあります。厚生労働省や労働局の公式ページで確認してください。';
 const srcBlock = (list) => `<section class="sec sec-src" aria-labelledby="src-h">
 <h2 class="sec-h" id="src-h">出典</h2>
 <ol class="src">${list.map((s) => `<li><a href="${esc(s.u)}" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ol>
@@ -54,7 +53,7 @@ function detail(h, today) {
   const path = houreiPath(h);
   const done = inForce(h, today);
   const facts = `<dl class="hr-facts">
-<div><dt>施行日</dt><dd class="hr-day${done ? '' : ' soon'}">${fmtDate(h.date)}<span class="hr-st">${done ? '施行済み' : 'これから'}</span></dd></div>
+<div><dt>施行日</dt><dd class="hr-day${done ? '' : ' soon'}">${fmtDate(h.date)}<span class="hr-st">${done ? '施行済み' : 'これから'}</span>${done ? '' : `<a class="hr-ics np" href="${shikouPath(h)}">施行日をカレンダーに入れる</a>`}</dd></div>
 <div><dt>区分</dt><dd><b>${h.kind}</b></dd></div>
 <div><dt>対象</dt><dd>${esc(h.who)}</dd></div>
 ${h.bassoku ? `<div><dt>罰則</dt><dd>${esc(h.bassoku)}</dd></div>` : ''}

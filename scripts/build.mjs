@@ -18,7 +18,8 @@ import soroeruPages from '../src/pages/soroeru.mjs';
 import packPages from '../src/pages/pack.mjs';
 import { PRODUCTS_PATH } from '../src/rakuten.mjs';
 import { SITE } from '../src/site.mjs';
-import { calendarIcs } from '../src/koyomi.mjs';
+import { calendarIcs, shikouIcs, shikouTargets } from '../src/koyomi.mjs';
+import { shikouPath } from '../src/data/hourei.mjs';
 import { PACK_ROUTES } from '../src/pack-check.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +49,12 @@ if (SITE.adsense) writeFileSync(join(DIST, 'ads.txt'), `google.com, ${SITE.adsen
 if (existsSync(join(ROOT, 'public'))) cpSync(join(ROOT, 'public'), DIST, { recursive: true });
 // カレンダーの購読（毎月1日の◯月号・運動の期間・法改正の施行日。#42）
 writeFileSync(join(DIST, 'calendar.ics'), calendarIcs({ themes: ALL_THEMES }));
+// 法改正の施行日を1件だけ入れる .ics（まだ施行されていない改正だけ。サイトマップには入れない。#139）
+for (const h of shikouTargets()) {
+  const file = join(DIST, shikouPath(h).slice(1));
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, shikouIcs(h));
+}
 // 読みものの RSS（#106）。読みものがあるときだけ。サイトマップには入れない
 const feed = feedXml();
 if (feed) writeFileSync(join(DIST, FEED.slice(1)), feed);
