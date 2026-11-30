@@ -250,7 +250,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-17）
 
-### [ ] ヒヤリハットを端末に残す帳（その1：入力と一覧）
+### [x] ヒヤリハットを端末に残す帳（その1：入力と一覧）（#143）
 - やること：ヒヤリハットのページ `/kihon/hiyari/`（src/data/kihon/hiyari.mjs）に、職場を測る記録帳（/kihon/sokutei/・#77）と同じ形の「ヒヤリハットの帳」の入力と一覧を足す。欄は 日付（はじめは今日）・場所（`inputmode="text"`・`maxlength="20"`）・何が起きそうだったか（`maxlength="60"`）・事故の型（月のヒヤリハットの紙の `tally.types` の21分類から1つえらぶ。えらばなくてもよい）・対策（`maxlength="40"`）。「帳に残す」で localStorage の新しいキー `anzen-hiyari-v1` に残す（送らない）。その下に、残した記録の一覧（日付の新しい順・1行ずつ消せる）を、いまの表（pg-t）で出す。足す・消す・読み書きは新しい部品 `src/client/hiyari.mjs`（sokutei.mjs と同じく、ページでは export を外して `clientLib('hiyari')` で入れる）、画面の動きは `src/client/hiyari.js`。kihon-tools.mjs の TOOLS に `hiyari` を足し、hiyari.mjs のデータに `tool: 'hiyari'` と toolData（欄の名前）。kihon.mjs の js の読み分け（いまは sokutei だけ）に hiyari を足す。プライバシーポリシー（src/pages/info.mjs の `STORED`）に「ヒヤリハットの帳に残した記録」を1行。月ごとの表はその2、印刷の紙に入れるのはその3
 - できあがりの条件：`npm run check` が緑。新しい tests/hiyari.test.mjs で、キーの名前・送らない（fetch・sendBeacon・XMLHttpRequest がない）・足すと消すの動き・日付か「何が起きそうだったか」が空なら残さない・500件をこえたら残さない・21分類にない型は残さない（空にする）・STORED にある、を見る。場所や「何が起きそうだったか」・対策に `<b>` などを入れても HTML にならない（エスケープ）。用紙（報告書の紙・月の紙）の印刷はいままでどおり A4 1枚ずつ（Playwright で PDF にして数える）。スマホ（390×660）とパソコン（1280×800）のスクショを並べて1枚にし、claude/site-principles.md の「使わないもの」と照らした
 - 決まったこと：連絡 C-026 の③「自分で計算できる・自分の数字が残る」（11/6 しょーくん「自分で計算できるなどの来る理由を継続していくことが大切」・claude/common-tasks.md）と、楽しさの7つの③「積み上がるもの」④「ここにしかない記録」（連絡 C-016・claude/site-principles.md の「楽しさで、わざわざ来てもらう」）。/kihon/hiyari/ は「ヒヤリハット 書き方」「ヒヤリハット報告書」で出ているのに 66.5位（claude/search-data-anzen.md の 11/11 の回：8表示）。記入例は職場のあんぜんサイトの事例だけ・事故の型は職場のあんぜんサイトの21分類の名前・集計と委員会での話し合いは法令の義務ではない（claude/anzen-handoff.md の「大事な決めごと」のヒヤリハット）。利用者のデータは端末の中だけで送らない（CLAUDE.md）。プライバシーポリシーの「ブラウザに保存する情報」に足す（資格の期限の台帳 #102 と同じ）
