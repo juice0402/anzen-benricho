@@ -104,3 +104,23 @@ test('法改正：施行日の .ics はこれからの改正だけ・リンク�
   const h = targets[0];
   assert.equal(shikouIcs(h, now).match(/UID:.+/)[0], shikouIcs(h, new Date()).match(/UID:.+/)[0]);
 });
+
+// 職場ですることのチェックを端末に残す（#141）：キーの名前・送らない・プライバシーポリシーに書く・改正のページだけで読む
+test('法改正：職場ですることのチェックは anzen-hourei-todo-v1 に残し、送らない', async () => {
+  const { readFileSync } = await import('node:fs');
+  const js = readFileSync(new URL('../src/client/hourei-todo.js', import.meta.url), 'utf8');
+  assert.ok(js.includes("var KEY = 'anzen-hourei-todo-v1'"));
+  assert.ok(js.includes('.sec-todo .todo'), '一覧の「うちの職場」とまぜない');
+  assert.ok(/try \{[^}]*localStorage\.getItem/.test(js) && /try \{\s*if \(Object\.keys\(o\)\.length\) localStorage\.setItem/.test(js), 'localStorage は try/catch で包む');
+  for (const w of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'navigator.share', '.submit(', 'new Image', 'innerHTML']) assert.ok(!js.includes(w), `hourei-todo.js に ${w}`);
+  const info = readFileSync(new URL('../src/pages/info.mjs', import.meta.url), 'utf8');
+  const stored = info.match(/const STORED = \[(.*)\];/)[1];
+  assert.ok(stored.includes("'法改正のページの「職場ですること」で付けたチェック'"), 'プライバシーポリシーの STORED');
+  const { default: houreiPages } = await import('../src/pages/hourei.mjs');
+  const pages = houreiPages('2026-10-22');
+  for (const p of pages) {
+    const h = HOUREI.find((x) => p.path === `/hourei/${x.slug}/`);
+    assert.equal(p.html.includes('anzen-hourei-todo-v1'), !!h, `${p.path} のスクリプト`);
+    if (h) assert.ok(p.html.includes(`<ul class="todo" data-k="${h.slug}">`), `${p.path} の data-k`);
+  }
+});
