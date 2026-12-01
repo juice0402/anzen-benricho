@@ -240,7 +240,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-17）
 
-### [ ] 法改正のページの「職場ですること」のチェックを端末に残す
+### [x] 法改正のページの「職場ですること」のチェックを端末に残す（#141）
 - やること：法改正のページ `/hourei/<改正>/` の「職場ですること」（`ul.todo` のチェック欄）で付けたチェックを、端末の localStorage の新しいキー `anzen-hourei-todo-v1` に残し、次に開いたときにも付いているようにする。中身は `{ <改正の slug>: [チェックした行の文] }`（行の番号ではなく文で覚える）。新しい `src/client/hourei-todo.js` を作り、detail の `page({ ... js: script('hourei-todo') })` で読ませる（いまの src/client/hourei.js は一覧のページ専用で、個別のページには読まれていない）。対象は `.sec-todo .todo` の中のチェック欄だけ（一覧の「うちの職場」の `ul.todo` とまぜない）。localStorage の読み書きは try/catch で包む（hourei.js の `hourei-u` の作りを写すだけ）。プライバシーポリシー（src/pages/info.mjs の `STORED`）に「法改正のページの『職場ですること』で付けたチェック」を1行足す
 - 順番：「法改正のページに「施行日をカレンダーに入れる」」のあと（同じ src/pages/hourei.mjs・tests/hourei.test.mjs をさわることがある。マージ待ちなら、そのブランチの上に積む）
 - できあがりの条件：`npm run check` が緑。テストで、キーの名前・送らない（fetch・sendBeacon・XMLHttpRequest がない）・プライバシーポリシーの STORED にある、を見る。Playwright で1つの改正のページのチェックを2つ付けて開き直すと付いたまま・ほかの改正のページには付かない、を確かめた。印刷に出る所は変わらない

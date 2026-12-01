@@ -1,6 +1,6 @@
 // 法改正
 //   /hourei/          一覧：施行日の順。「うちの職場」に印をつけると、あてはまらない改正を隠す
-//   /hourei/<改正>/   改正ごと：施行日・義務か努力義務か・対象、何が変わるか、職場ですること、よくある質問（#117・印刷に出さない）、出典
+//   /hourei/<改正>/   改正ごと：施行日・義務か努力義務か・対象、何が変わるか、職場ですること（チェックは端末に残す・#141）、よくある質問（#117・印刷に出さない）、出典
 import { page, esc, script, adSlot } from '../layout.mjs';
 import { SITE } from '../site.mjs';
 import { bandHead, yomiBackLi, yomiBackSec, faqSec } from '../parts.mjs';
@@ -66,7 +66,7 @@ ${h.todokede ? `<div><dt>届出</dt><dd>${esc(h.todokede)}</dd></div>` : ''}
 </section>
 <section class="sec sec-todo" aria-labelledby="todo-h">
 <h2 class="sec-h" id="todo-h">職場ですること</h2>
-<ul class="todo">${h.todo.map((s, j) => `<li><label for="c-${j}"><input type="checkbox" id="c-${j}"><span>${esc(s)}</span></label></li>`).join('')}</ul>
+<ul class="todo" data-k="${h.slug}">${h.todo.map((s, j) => `<li><label for="c-${j}"><input type="checkbox" id="c-${j}"><span>${esc(s)}</span></label></li>`).join('')}</ul>
 </section>
 ${faqSec(h.faq, 'hf-h')}
 ${h.related && h.related.length ? `<section class="sec paper" aria-labelledby="rel-h">\n<h2 class="sec-h" id="rel-h">あわせて見る</h2>\n<ul class="krel">${h.related.map((r) => `<li><a href="${r.href}">${esc(r.t)}</a></li>`).join('')}${yomiBackLi(path)}</ul>\n</section>` : yomiBackSec(path)}
@@ -82,6 +82,7 @@ ${srcBlock(h.src)}
       path,
       corner: 'kyotsu',
       body,
+      js: script('hourei-todo'),
       crumbs: [{ name: '法改正の一覧', href: '/hourei/' }, { name: h.title }],
     }),
     lastmod: HOUREI_CHECKED,
