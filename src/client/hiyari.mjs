@@ -40,6 +40,53 @@ export function hyCount(list, types) {
   if (n['']) out.push({ t: '', n: n[''] });
   return out;
 }
+// その3（#148）：月の集計表の紙（A4 1枚）に何行入れるか。字は小さくせず折り返すので、長い記録は行が高くなる
+// 高さは紙の幅を100とした数（cqw）。base.css の .pt-h と同じ数：手書き用の空いた行は 6.4、記録を入れた行（.hy-f）は最小 5・1行 3.5（字 2.5 × 行の間 1.4）＋すき間 1.45
+// cap は列の中に入る字の数：表の幅 86 × 列の幅（.pt-t の %）− すき間 1.85 を字の 2.5 で割ったもの（少しだけ小さく）。場所・何が起きそうだったか・事故の型・対策
+// 紙の表は白紙のとき 6.4 × 10行 = 64 で、ほかに余りはない。入りきらない分の1行（.hy-more）を出すときは1行分（6.4）へらす
+export var HY_PAPER = { row: 6.4, min: 5, line: 3.5, pad: 1.45, cap: { p: 3.7, w: 10.2, t: 4.05, c: 5.75 } };
+// 行の頭に来ない字（句読点・閉じかっこ・小さい字など）と、行の終わりに来ない字（開きかっこ）。来るときは前の字ごと次の行へ
+var HY_NOHEAD = '、。，．・：；？！）」』】〕〉》ー～ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々…';
+var HY_NOTAIL = '（「『【〔〈《';
+// 欄の字が何行になるか：全角は1字、半角の英数字はひと続きで0.65字ずつ（入らなければ次の行へ。1行より長ければどこでも切れる）
+export function hyLines(s, cap) {
+  var tk = String(s).match(/[!-~]+| +|[^!-~ ]/g) || [];
+  var l = 1;
+  var x = 0;
+  var pw = 0;
+  var pt = '';
+  tk.forEach(function (t) {
+    var ascii = /^[!-~ ]/.test(t);
+    var w = ascii ? t.length * 0.65 : 1;
+    if (x + w <= cap) { x += w; pw = w; pt = t; return; }
+    if (t.charAt(0) === ' ') { x = cap; pw = 0; pt = t; return; }
+    if (ascii && w > cap) {
+      for (var i = 0; i < t.length; i++) { if (x + 0.65 > cap) { l++; x = 0; } x += 0.65; }
+      pw = 0.65; pt = t; return;
+    }
+    l++;
+    x = x > 0 && (HY_NOHEAD.indexOf(t) >= 0 || HY_NOTAIL.indexOf(pt) >= 0) ? pw + w : w;
+    pw = w; pt = t;
+  });
+  return l;
+}
+// 1件の行の高さ（いちばん行の多い欄で決まる）
+export function hyRowH(x) {
+  var l = 1;
+  ['p', 'w', 't', 'c'].forEach(function (k) { l = Math.max(l, hyLines(x[k] || '', HY_PAPER.cap[k])); });
+  return Math.max(HY_PAPER.min, l * HY_PAPER.line + HY_PAPER.pad);
+}
+// 紙に入れる記録の数 n と、その下の手書き用の空いた行の数 blank（n + blank は max まで）。日付の古い順に入れる
+export function hyPaper(rows, max) {
+  var all = HY_PAPER.row * max;
+  var h = rows.map(hyRowH);
+  var sum = h.reduce(function (a, b) { return a + b; }, 0);
+  if (rows.length <= max && sum <= all + 1e-9) return { n: rows.length, blank: Math.min(max - rows.length, Math.floor((all - sum) / HY_PAPER.row + 1e-9)) };
+  var n = 0;
+  var used = 0;
+  while (n < max && n < rows.length && used + h[n] <= all - HY_PAPER.row + 1e-9) { used += h[n]; n++; }
+  return { n: n, blank: 0 };
+}
 export function hyLoad() {
   try {
     var v = JSON.parse(localStorage.getItem(HY_KEY) || '[]');
