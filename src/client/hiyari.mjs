@@ -19,9 +19,26 @@ export function hyPut(list, r, types) {
 export function hyDel(list, id) {
   return list.filter(function (x) { return x.id !== id; });
 }
-// 日付の新しい順。同じ日はあとで残したものを上に
-export function hyRows(list) {
-  return list.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; });
+// その2（#146）：月は日付の年と月で分ける（年度では分けない）。'2026-11-30' → '2026-11'
+export function hyMonth(d) { return String(d).slice(0, 7); }
+// えらべる月は記録のある月だけ。新しい月から
+export function hyMonths(list) {
+  var ms = [];
+  list.forEach(function (x) { var m = hyMonth(x.d); if (ms.indexOf(m) < 0) ms.push(m); });
+  return ms.sort().reverse();
+}
+// えらんだ月の記録だけを日付の順に（1日から。同じ日は先に残したものを上に）
+export function hyOfMonth(list, m) {
+  return list.filter(function (x) { return hyMonth(x.d) === m; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id; });
+}
+// 事故の型ごとの件数：多い順・同じ数なら21分類の並び・型をえらばなかった記録（t: ''）は最後。0件の型は出さない
+export function hyCount(list, types) {
+  var n = {};
+  list.forEach(function (x) { var t = types.indexOf(x.t) >= 0 ? x.t : ''; n[t] = (n[t] || 0) + 1; });
+  var out = types.filter(function (t) { return n[t]; }).map(function (t) { return { t: t, n: n[t] }; });
+  out.sort(function (a, b) { return b.n - a.n || types.indexOf(a.t) - types.indexOf(b.t); });
+  if (n['']) out.push({ t: '', n: n[''] });
+  return out;
 }
 export function hyLoad() {
   try {

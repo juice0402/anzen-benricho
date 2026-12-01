@@ -328,3 +328,9 @@ li[hidden], .ktbl div[hidden], .sec[hidden] { display: none; }
 .hy-t td:nth-child(3) { min-width: 9em; }
 .hy-wide { grid-column: 1 / -1; }
 .kt-in .hy-wide input[type="text"] { max-width: none; }
+.hy-mw { margin-bottom: 6px; }
+.hy-mw[hidden] { display: none; }
+.hy-nw { margin-top: 10px; }
+.hy-n { width: auto; min-width: 16em; }
+.hy-n td:last-child { text-align: right; padding-left: 16px; font-variant-numeric: tabular-nums; }
+.hy-n tfoot th, .hy-n tfoot td { border-bottom: 0; font-weight: 700; }
