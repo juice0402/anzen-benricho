@@ -136,13 +136,14 @@ ${foot(p)}
 };
 
 // 1か月の集計表（委員会用）。題の月と件数、表、委員会で話したこと、紙の下に事故の型の名前
+// fill: 'hiyari'（#148）：ヒヤリハットの帳でえらんだ月の記録を hiyari.js が入れる（行は増やさない・入りきらない分は紙の下に1行）
 const tallyPaper = (p, attr) => {
   const t = p.sheet.tally;
-  return `<div class="psheet pt"${attr}><div class="ps-in">
+  return `<div class="psheet pt${t.fill === 'hiyari' ? ' pt-h' : ''}"${attr}><div class="ps-in">
 <p class="ps-title"><span class="pt-m"></span>${esc(t.title)}</p>
 <dl class="pg-f pt-f">${t.fields.map((f) => `<div><dt>${esc(f)}</dt><dd></dd></div>`).join('')}</dl>
 <table class="pg-t pt-t"><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${`<tr>${'<td></td>'.repeat(t.cols.length)}</tr>`.repeat(t.rows)}</tbody></table>
-<dl class="pf-rows"><div><dt>${esc(t.talk.k)}</dt><dd style="--l:${t.talk.lines}"></dd></div></dl>
+${t.fill === 'hiyari' ? '<p class="ps-note hy-more" hidden></p>\n' : ''}<dl class="pf-rows"><div><dt>${esc(t.talk.k)}</dt><dd style="--l:${t.talk.lines}"></dd></div></dl>
 <p class="pt-types"><b>${esc(t.typesH)}</b>${t.types.map((x) => `<span>${esc(x)}</span>`).join('')}</p>
 ${foot(p)}
 </div></div>`;

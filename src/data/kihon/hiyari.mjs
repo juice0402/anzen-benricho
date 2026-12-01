@@ -46,6 +46,9 @@ export default {
     empty: '日付と「何が起きそうだったか」を入れてください',
     full: '500件まで。古い記録を消してから残してください',
     done: '帳に残しました',
+    month: '月',
+    total: 'この月の件数',
+    noType: '型なし',
   },
   check: [
     {
@@ -151,6 +154,8 @@ export default {
       talk: { k: '委員会で話したこと', lines: 2 },
       typesH: '事故の型',
       types: TYPES,
+      // ヒヤリハットの帳でえらんだ月の記録を紙に入れる（#148・src/client/hiyari.js）。対策をした日と委員会で話したことは手で書く
+      fill: 'hiyari',
     },
   },
   faq: [
