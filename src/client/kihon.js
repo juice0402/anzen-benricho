@@ -143,8 +143,8 @@
     var pjQ = (location.search.match(/[?&]t=([a-z0-9-]+)/) || [])[1];
     if (pjQ && pjG[pjQ]) { pjSel.value = pjQ; pjTheme(pjQ); }
   }
-  // 計算の道具（測る記録帳は sokutei.js が受けもつ）
-  var tb = document.querySelector('.ktool:not([data-tool="sokutei"])');
+  // 計算の道具（測る記録帳は sokutei.js、ヒヤリハットの帳は hiyari.js が受けもつ）
+  var tb = document.querySelector('.ktool:not([data-tool="sokutei"]):not([data-tool="hiyari"])');
   if (tb) {
     var td = JSON.parse(tb.querySelector('.kt-d').textContent);
     var ko = tb.querySelector('.kt-out');

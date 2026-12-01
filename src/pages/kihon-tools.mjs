@@ -51,6 +51,20 @@ ${dec('sk-co2', d.input.co2, 99999)}${dec('sk-temp', d.input.temp, 60)}${dec('sk
 <p class="ks-hint sk-none">まだ記録はありません</p>`,
     };
   },
+  // ヒヤリハットの帳（#143）：端末の中だけに残し、日付の新しい順に一覧（src/client/hiyari.js）。placeholder の例文は入れない
+  hiyari: (d) => {
+    const txt = (id, label, max, cls) => `<label for="${id}"${cls ? ` class="${cls}"` : ''}>${esc(label)}<input id="${id}" type="text" inputmode="text" maxlength="${max}" autocomplete="off"></label>`;
+    return {
+      h: 'ヒヤリハットの帳',
+      body: `<p class="u-note">${esc(d.head)}</p>
+<div class="kt-in sk-in">${date('hy-d', d.input.d)}${txt('hy-p', d.input.p, 20)}${txt('hy-w', d.input.w, 60, 'hy-wide')}${pick('hy-t', d.input.t, d.types.map((t) => ({ k: t, t })))}${txt('hy-c', d.input.c, 40)}</div>`,
+      after: `<button type="button" class="ks-cal-b hy-save">帳に残す</button>
+<p class="ks-hint hy-msg" aria-live="polite"></p>
+<h3 class="sk-h">残した記録</h3>
+<div class="sk-wrap" hidden><table class="sk-t hy-t"><thead><tr><th>日付</th><th>場所</th><th>何が起きそうだったか</th><th>事故の型</th><th>対策</th><th></th></tr></thead><tbody class="hy-body"></tbody></table></div>
+<p class="ks-hint hy-none">まだ記録はありません</p>`,
+    };
+  },
 };
 
 export const tool = (p) => {

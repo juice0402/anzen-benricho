@@ -324,3 +324,7 @@ li[hidden], .ktbl div[hidden], .sec[hidden] { display: none; }
 .pn-t { display: block; font-size: 2.3cqw; font-weight: 700; line-height: 1.3; }
 .pn-r, .pn-h { display: block; font-size: 1.85cqw; line-height: 1.3; }
 .pn-pick { margin-bottom: 4px; }
+.hy-t td:nth-child(n+2):not(:last-child) { white-space: normal; word-break: break-all; min-width: 5em; }
+.hy-t td:nth-child(3) { min-width: 9em; }
+.hy-wide { grid-column: 1 / -1; }
+.kt-in .hy-wide input[type="text"] { max-width: none; }
