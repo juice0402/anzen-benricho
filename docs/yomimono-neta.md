@@ -83,7 +83,7 @@ export default {
 - [x] 腰痛を防ぐ重さの目安 体重の40%と女性の30kg・20kg（PR #130・2026-11-22）
 - [x] カゴ車のけがを防ぐ 使う前の5つの基本と止め方（PR #132・2026-11-25）
 - [x] 50人未満の職場の委員会の進め方（PR #138・2026-11-29）
-- [ ] 指差し呼称とタッチ・アンド・コールは何のため？ — 2つの目的のちがい（指差呼称は確かめの誤りを減らす、タッチ・アンド・コールはチームの一体感）／出典 https://anzeninfo.mhlw.go.jp/yougo/yougo72_1.html ・ https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/anzen/dl/shakai_e_Part2.pdf ／つなぐ先 /kihon/ky/
+- [x] 指差呼称とタッチ・アンド・コールは何のため？ 2つのねらいのちがい（PR #150・2026-12-02）
 - [ ] ヒヤリハットが出てこないときに見直すこと — 報告が集まらない職場で、責めない取り決めや共有のしかたを見直す／出典 https://anzeninfo.mhlw.go.jp/yougo/yougo26_1.html ・ https://anzeninfo.mhlw.go.jp/hiyari/anrdh00.html ／つなぐ先 /kihon/hiyari/
 - [ ] 2027年4月から変わる職場の決まり まとめ — 健診の項目（血清クレアチニン）・個人事業者等の安全衛生・ラベルとSDSの対象（次亜塩素酸ナトリウムなど）を1本で／出典 サイトのデータ src/data/hourei.mjs（kenshin-2027・kojin-sochi・kagaku-2027 の出典）・ https://jsite.mhlw.go.jp/okayama-roudoukyoku/newpage_02132.html ／つなぐ先 /hourei/ 。2028年4月のラベル・SDSの追加は別の回なので、混ぜない
 - [ ] カスハラ対策の義務化 お店と飲食店がすること — 2026年10月1日から全事業主の義務になった措置を、小さな店の形で／出典 https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyoukintou/seisaku06/index.html ・ https://www.mhlw.go.jp/content/11900000/001699976.pdf ／つなぐ先 /hourei/kasuhara/ ・ /anzen/theme/harassment/
