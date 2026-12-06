@@ -254,15 +254,21 @@ li[hidden], .ktbl div[hidden], .sec[hidden] { display: none; }
 .pj-t th:nth-child(2), .pj-t th:nth-child(3) { width: 19%; }
 .ps-pick { margin-bottom: 4px; }
 .pr-none { padding: 12px 0; }
-.pt-m { display: inline-block; width: 12cqw; border-bottom: .3cqw solid currentColor; margin-right: 1cqw; height: 1em; vertical-align: baseline; }
+.pt-m { display: inline-block; min-width: 12cqw; border-bottom: .3cqw solid currentColor; margin-right: 1cqw; height: 1em; vertical-align: baseline; }
 .pt-f { grid-template-columns: 40cqw; }
 .pt-t { font-size: 2.5cqw; table-layout: fixed; }
 .pt-t th, .pt-t td { height: 6.4cqw; padding: .6cqw .8cqw; }
 .pt-t th { height: auto; }
 .pt-t td:first-child, .pt-t th:first-child { width: 10%; }
-.pt-t th:nth-child(2) { width: 15%; }
+.pt-t th:nth-child(2) { width: 13%; }
+.pt-t th:nth-child(3) { width: 32%; }
 .pt-t th:nth-child(4) { width: 14%; }
+.pt-t th:nth-child(5) { width: 19%; }
 .pt-t th:nth-child(6) { width: 12%; }
+/* ヒヤリハットの帳の記録を入れた紙（#148）：字は小さくせず折り返す。行の間と列の幅は src/client/hiyari.mjs の HY_PAPER と同じ数 */
+.pt-h .pt-t td { line-height: 1.4; overflow-wrap: anywhere; }
+.pt-h .pt-t tr.hy-f td { height: 5cqw; }
+.pt-t tr[hidden] { display: none; }
 .pt-types { font-size: 2.2cqw; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 0 2.2cqw; color: #3c4650; }
 .pt-types b { width: 100%; font-size: 2.4cqw; }
 

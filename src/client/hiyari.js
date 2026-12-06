@@ -1,5 +1,6 @@
 // ヒヤリハットの帳（#143）：入れて「帳に残す」で端末の中だけに残し、下に一覧（localStorage anzen-hiyari-v1。送らない）
 // その2（#146）：一覧の上の月の欄（記録のある月だけ・はじめは新しい月）でえらんだ月の記録だけを日付の順に出し、下にその月の件数と事故の型ごとの件数
+// その3（#148）：えらんだ月の記録を「月のヒヤリハット」の紙（.pt-h）に入れる。行は増やさない（A4 1枚のまま）・0件なら白紙の紙
 // 部品は hiyari.mjs（ページではこのスクリプトの前に入る）。字は textContent で入れる（HTML にしない）
 (function () {
   var tb = document.querySelector('.ktool[data-tool="hiyari"]');
@@ -62,6 +63,32 @@
       nb.appendChild(tr);
     });
     sum.textContent = String(rows.length);
+    paper(rows);
+  };
+  // 月の集計表の紙：題の月（「◯月のヒヤリハット」の◯）・件数（紙に入らなかった分も入れた、その月の全部の数）・表は日付・場所・何が起きそうだったか・事故の型・対策
+  // 対策をした日と委員会で話したことは手で書くので空のまま。入りきらない分は紙の下に1行
+  var paper = function (rows) {
+    var pt = document.querySelector('.pt-h');
+    if (!pt) return;
+    var m = pt.querySelector('.pt-m');
+    if (m) m.textContent = rows.length ? String(Number(cur.slice(5, 7))) : '';
+    var f = pt.querySelector('.pt-f dd');
+    if (f) f.textContent = rows.length ? String(rows.length) + '件' : '';
+    // 字は小さくせず折り返す。長い記録で A4 1枚をこえるときは入れる行をへらし（hyPaper）、使わない行はかくす
+    var trs = pt.querySelectorAll('.pt-t tbody tr');
+    var fit = hyPaper(rows, trs.length);
+    var more = pt.querySelector('.hy-more');
+    if (more) {
+      more.textContent = rows.length > fit.n ? 'ほかの' + (rows.length - fit.n) + '件は画面の帳で見る' : '';
+      more.hidden = rows.length <= fit.n;
+    }
+    Array.prototype.forEach.call(trs, function (tr, i) {
+      tr.hidden = i >= fit.n + fit.blank;
+      var x = i < fit.n ? rows[i] : null;
+      tr.className = x ? 'hy-f' : '';
+      var t = x ? [Number(x.d.slice(5, 7)) + '/' + Number(x.d.slice(8, 10)), x.p, x.w, x.t, x.c] : [];
+      Array.prototype.forEach.call(tr.children, function (c, j) { c.textContent = t[j] || ''; });
+    });
   };
   el('m').addEventListener('change', function () { cur = el('m').value; draw(); });
   tb.addEventListener('input', function () { msg.textContent = ''; });

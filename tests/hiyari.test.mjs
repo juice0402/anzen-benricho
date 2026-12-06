@@ -1,8 +1,9 @@
-// ヒヤリハットの帳（#143・#146）：キーの名前・送らない・足すと消す・空なら残さない・500件まで・21分類にない型は空・字は HTML にしない・プライバシーポリシー
+// ヒヤリハットの帳（#143・#146・#148）：キーの名前・送らない・足すと消す・空なら残さない・500件まで・21分類にない型は空・字は HTML にしない・プライバシーポリシー
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HY_KEY, HY_MAX, hyPut, hyDel, hyFull, hyMonth, hyMonths, hyOfMonth, hyCount } from '../src/client/hiyari.mjs';
+import { HY_KEY, HY_MAX, HY_PAPER, hyPut, hyDel, hyFull, hyMonth, hyMonths, hyOfMonth, hyCount, hyLines, hyRowH, hyPaper } from '../src/client/hiyari.mjs';
+import kihonPages from '../src/pages/kihon.mjs';
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { tool } from '../src/pages/kihon-tools.mjs';
 
@@ -132,4 +133,64 @@ test('ページ：月の欄は select（付箋や四角いボタンの切りか�
 
 test('プライバシーポリシーの STORED にヒヤリハットの帳がある', () => {
   assert.match(read('src/pages/info.mjs'), /const STORED = \[[^\n]*ヒヤリハットの帳に残した記録/);
+});
+
+// その3（#148）：月の集計表の紙に入れて印刷
+const max = p.sheet.tally.rows;
+const short = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, d: `2026-12-${String(i % 28 + 1).padStart(2, '0')}`, p: '倉庫', w: '台車でぶつかりかけた', t: '激突', c: '鏡を付ける' }));
+const long = (n) => short(n).map((x) => ({ ...x, p: 'あ'.repeat(20), w: 'い'.repeat(60), c: 'う'.repeat(40) }));
+const sumH = (rows, n) => rows.slice(0, n).reduce((a, x) => a + hyRowH(x), 0);
+
+test('紙：記録は tally.rows（いまは10行）まで。こえた分は紙の下に1行・記録のない月は白紙の紙のまま', () => {
+  assert.equal(max, 10);
+  assert.deepEqual(hyPaper([], max), { n: 0, blank: 10 });
+  assert.deepEqual(hyPaper(short(5), max), { n: 5, blank: 5 });
+  assert.deepEqual(hyPaper(short(10), max), { n: 10, blank: 0 });
+  assert.deepEqual(hyPaper(short(12), max), { n: 10, blank: 0 });
+  assert.deepEqual(hyPaper(short(30), max), { n: 10, blank: 0 });
+  const js = read('src/client/hiyari.js');
+  assert.match(js, /'ほかの' \+ \(rows\.length - fit\.n\) \+ '件は画面の帳で見る'/);
+  assert.match(js, /more\.hidden = rows\.length <= fit\.n/);
+  // 件数の欄はその月の全部の数（紙に入らなかった分も）。0件なら題の月も件数も空
+  assert.match(js, /f\.textContent = rows\.length \? String\(rows\.length\) \+ '件' : ''/);
+  assert.match(js, /paper\(rows\)/);
+});
+
+test('紙：字は小さくせず折り返す。長い記録は入れる行をへらし、A4 1枚の高さ（白紙の10行ぶん）をこえない', () => {
+  for (const rows of [short(3), short(10), short(12), long(1), long(4), long(12), [...long(2), ...short(9)]]) {
+    const f = hyPaper(rows, max);
+    assert.ok(f.n + f.blank <= max);
+    const used = sumH(rows, f.n) + f.blank * HY_PAPER.row + (rows.length > f.n ? HY_PAPER.row : 0);
+    assert.ok(used <= HY_PAPER.row * max + 1e-9, `${rows.length}件 → ${used}`);
+    assert.ok(f.n >= 1 || !rows.length);
+  }
+  assert.ok(hyPaper(long(12), max).n < max);
+  // 行の数：全角は1字、半角の英数字は0.65字。句読点は行の頭に来ない
+  assert.equal(hyLines('', 3.7), 1);
+  assert.equal(hyLines('あいう', 3.7), 1);
+  assert.equal(hyLines('あいうえ', 3.7), 2);
+  assert.equal(hyLines('あいう、', 3.7), 2);
+  assert.equal(hyLines('はさまれ・巻き込まれ', HY_PAPER.cap.t), 3);
+  assert.equal(hyLines('LED', 3.7), 1);
+  // 字を小さくしない：紙の表の字の大きさは前のまま（2.5cqw）・行の間と列の幅は HY_PAPER と同じ数
+  const css = read('src/styles/base.css');
+  assert.match(css, /\.pt-t \{ font-size: 2\.5cqw; table-layout: fixed; \}/);
+  assert.match(css, /\.pt-h \.pt-t td \{ line-height: 1\.4; overflow-wrap: anywhere; \}/);
+  assert.match(css, /\.pt-h \.pt-t tr\.hy-f td \{ height: 5cqw; \}/);
+  assert.equal(HY_PAPER.line, 2.5 * 1.4);
+  const w = [2, 3, 4, 5].map((i) => Number(css.match(new RegExp(`\\.pt-t th:nth-child\\(${i}\\) \\{ width: (\\d+)%; \\}`))[1]));
+  ['p', 'w', 't', 'c'].forEach((k, i) => assert.ok(HY_PAPER.cap[k] <= (86 * w[i] / 100 - 1.85) / 2.5, `${k} の字の数`));
+});
+
+test('紙：日付・場所・何が起きそうだったか・事故の型・対策を入れ、対策をした日と委員会で話したことは空のまま。字は textContent', () => {
+  const html = kihonPages().find((x) => x.path === '/kihon/hiyari/').html;
+  const paper = html.match(/<div class="psheet pt pt-h"[\s\S]*?<p class="ps-foot/)[0];
+  assert.match(paper, /<p class="ps-note hy-more" hidden><\/p>/);
+  assert.equal((paper.match(/<tbody>[\s\S]*?<\/tbody>/)[0].match(/<tr>/g) || []).length, max);
+  assert.equal(p.sheet.tally.fill, 'hiyari');
+  // 紙の下の事故の型は21分類（この並び・名前のまま）
+  assert.deepEqual([...paper.match(/<p class="pt-types">([\s\S]*?)<\/p>/)[1].matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]), types);
+  const js = read('src/client/hiyari.js');
+  assert.match(js, /\[Number\(x\.d\.slice\(5, 7\)\) \+ '\/' \+ Number\(x\.d\.slice\(8, 10\)\), x\.p, x\.w, x\.t, x\.c\]/);
+  assert.match(js, /c\.textContent = t\[j\] \|\| ''/);
 });
