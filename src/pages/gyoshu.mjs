@@ -3,8 +3,31 @@
 import { page, esc, script, adSlot } from '../layout.mjs';
 import { SITE } from '../site.mjs';
 import { GYOSHU } from '../data/gyoshu.mjs';
-import { gyoshuPath, entrancePath, fuda, monthHead, titleHtml, photo, SAKUTTO_SEISOU, SAKUTTO_GENBA, yomiBackLi, yomiBackSec } from '../parts.mjs';
+import { gyoshuPath, entrancePath, fuda, monthHead, titleHtml, photo, SAKUTTO_SEISOU, SAKUTTO_GENBA, yomiBack } from '../parts.mjs';
+import { GYOSHU_KANREN, relD, SAKUTTO_D, MAX_KANREN } from '../data/kanren.mjs';
 import { gyoshuDesc } from '../describe.mjs';
+
+// あわせて見る（#151）：道具と知識（GYOSHU_KANREN）→ 清掃・ビルメンだけ資格の更新とサクッと計算 → 読みもの。どの行にも理由の1行・5本まで
+export function gyoshuRel(g, path) {
+  const rows = [
+    ...(GYOSHU_KANREN[g.key] || []),
+    ...(g.key === 'seisou'
+      ? [
+          { href: '/shikaku/koushin/', t: '清掃作業監督者などの更新の期限', d: relD('/shikaku/koushin/') },
+          { a: SAKUTTO_SEISOU, d: SAKUTTO_D.seisou },
+          { a: SAKUTTO_GENBA, d: SAKUTTO_D.genba },
+        ]
+      : []),
+    ...yomiBack(path),
+  ];
+  return rows.slice(0, MAX_KANREN);
+}
+const relSec = (g, path) => {
+  const rows = gyoshuRel(g, path);
+  if (!rows.length) return '';
+  const li = rows.map((r) => `<li>${r.a ? r.a.replace('</a>', `<span class="ym-d">${esc(r.d)}</span></a>`) : `<a href="${r.href}">${esc(r.t)}<span class="ym-d">${esc(r.d)}</span></a>`}</li>`).join('');
+  return `<section class="sec paper np" aria-labelledby="rel-h">\n<h2 class="sec-h" id="rel-h">あわせて見る</h2>\n<ul class="krel">${li}</ul>\n</section>`;
+};
 
 function entrance(month, themes, g, allThemes) {
   const others = allThemes.filter((t) => t.month !== month);
@@ -22,7 +45,7 @@ function entrance(month, themes, g, allThemes) {
 ${fuda(entrancePath, g.key)}
 ${items.join('\n')}
 ${others.length ? `<section class="sec paper" aria-labelledby="oth-h">\n<h2 class="sec-h" id="oth-h">ほかの月のテーマ</h2>\n<ul class="khub oth">${others.map((t) => `<li><a href="${gyoshuPath(t, g)}"><b>${t.month}月 ${esc(t.title)}</b><span>${esc(t.gyoshu.find((x) => x.key === g.key).rules[0][0])}</span></a></li>`).join('')}</ul>\n</section>` : ''}
-${g.key === 'seisou' ? `<section class="sec paper" aria-labelledby="rel-h">\n<h2 class="sec-h" id="rel-h">あわせて見る</h2>\n<ul class="krel"><li><a href="/shikaku/koushin/">清掃作業監督者などの更新の期限</a></li><li>${SAKUTTO_SEISOU}</li><li>${SAKUTTO_GENBA}</li>${yomiBackLi(path)}</ul>\n</section>` : yomiBackSec(path)}
+${relSec(g, path)}
 ${adSlot('end')}`;
   return {
     path,
