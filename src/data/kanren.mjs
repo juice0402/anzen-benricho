@@ -119,6 +119,19 @@ const D = {
 for (const h of HOUREI) D[houreiPath(h)] = `${fmtDate(h.date)}から・${h.kind}`;
 export const relD = (href) => D[relKey(href)] || '';
 
+// 業種の入口の「あわせて見る」（#151 この業種で使う道具と知識）：業種の key → [{ href, t, d }]
+//   えらぶのは、その業種の答え・事例・一覧の行があるページだけ（データの when.g で確かめた）。中身のない業種は入れない
+//   本数：清掃・ビルメンは資格の更新とサクッと計算の3本があるので1本まで。ほかは読みものとあわせて5本までなので3本まで
+const SETSUBI = { href: '/kihon/setsubi/', t: '職場の明るさ・トイレの数・救急箱の決まり', d: '机の上の明るさとトイレの数。業種で規則が変わる' };
+const HIYARI = { href: '/kihon/hiyari/', t: 'ヒヤリハット報告の用紙と書き方', d: relD('/kihon/hiyari/') };
+const SDS = { href: '/kagaku/sds/', t: 'SDSの見方（16項目）', d: relD('/kagaku/sds/') };
+export const GYOSHU_KANREN = {
+  jimusho: [SETSUBI, { ...SOKUTEI, d: relD('/kihon/sokutei/') }, HIYARI],
+  inshoku: [HIYARI, { ...MAZENAI, d: relD('/kagaku/mazenai/') }, SDS],
+  seizo: [{ href: '/shikaku/tokubetsu/', t: '特別教育の一覧', d: relD('/shikaku/tokubetsu/') }, SDS, HIYARI],
+  seisou: [{ ...MAZENAI, d: relD('/kagaku/mazenai/') }],
+};
+
 // 姉妹サイトのサクッと計算（parts.mjs の SAKUTTO_SEISOU・SAKUTTO_GENBA）
 export const SAKUTTO_D = { seisou: '面積と人数から、何時間かかるか', genba: '清掃の現場の時間割と作業計画書' };
 export const MAX_KANREN = 5;
