@@ -212,3 +212,14 @@ test('台帳の紙：.psheet の中に表とサイト名と QR。0件のとき�
   assert.ok(js.includes("'ほかの' + (rows.length - trs.length) + '件は画面の台帳で見る'"));
   assert.ok(js.includes('sheet.hidden = !rows.length') && js.includes('pbtn.hidden = !rows.length'), '0件は紙もボタンも出さない');
 });
+
+test('トップの「資格の期限が近い人」：ふだん隠した1行・台帳の部品を使う・送らない・保存しない（#153）', () => {
+  const home = readFileSync(new URL('../src/pages/home.mjs', import.meta.url), 'utf8');
+  assert.ok(home.includes('<p class="u-note dai-near" hidden><a href="${DAI_HREF}">'), 'トップに hidden の dai-near の行');
+  const iIcs = home.indexOf("clientLib('ics')"), iDai = home.indexOf("clientLib('daicho')"), iNear = home.indexOf("script('dai-near')");
+  assert.ok(iIcs > 0 && iIcs < iDai && iDai < iNear, 'ics → daicho → dai-near の順');
+  const js = readFileSync(new URL('../src/client/dai-near.js', import.meta.url), 'utf8');
+  for (const w of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'localStorage', 'daiSave', 'innerHTML']) assert.ok(!js.includes(w), `dai-near.js に ${w}`);
+  for (const w of ['daiLoad(', 'daiRows(', 'daiLeft(', '180']) assert.ok(js.includes(w), `dai-near.js に ${w} がない`);
+  assert.ok(('資格の期限が近い人 99人・あと180日').length <= 26, '.u-note の26字まで');
+});
