@@ -1,6 +1,6 @@
 // 資格の期限の台帳（#102）：出した期限を「台帳に残す」で端末の中だけに残し、期限の近い順の表に出す（localStorage anzen-shikaku-v1。送らない）
 // 部品は daicho.mjs（ページではこのスクリプトの前に入る）。入れた文字は textContent で出す（HTML にしない）
-// 資格ごとのページ（#104）は「台帳に残す」だけで表と紙はない。入口は1件以上あるときだけ A4 の紙と「A4で印刷」を出す
+// 資格ごとのページ（#104）は「台帳に残す」だけで表と紙はない。入口は1件以上あるときだけ A4 の紙と「A4で印刷」と「台帳をカレンダーに入れる」（#155）を出す
 (function () {
   var save = document.getElementById('k-save');
   var who = document.getElementById('k-who');
@@ -12,6 +12,8 @@
   var wrap = body && body.parentNode.parentNode;
   var sheet = document.querySelector('.db-sheet');
   var pbtn = document.querySelector('.db-print');
+  var cbtn = document.querySelector('.db-cal');
+  var cmsg = document.querySelector('.db-cmsg');
   var list = daiLoad();
   var md = function (iso) { var d = daiDate(iso); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); };
   var today = function () { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
@@ -31,6 +33,8 @@
     more.hidden = rows.length <= trs.length;
     sheet.hidden = !rows.length;
     if (pbtn) pbtn.hidden = !rows.length;
+    if (cbtn) cbtn.hidden = !rows.length;
+    if (cmsg) { cmsg.textContent = ''; cmsg.hidden = true; }
   };
   var draw = function () {
     if (!body) return;
@@ -83,6 +87,25 @@
   who.addEventListener('input', function () { msg.textContent = ''; });
   day.addEventListener('input', function () { msg.textContent = ''; });
   if (pbtn) pbtn.addEventListener('click', function () { draw(); window.print(); });
+  // 台帳の全部の行を1つの .ics に（#155）。端末の中で作ってダウンロードする（送らない・新しく保存しない）。予定が0なら1行だけ
+  if (cbtn) cbtn.addEventListener('click', function () {
+    list = daiLoad();
+    draw();
+    var t = today();
+    var items = daiCal(list, t);
+    cmsg.hidden = items.length > 0;
+    cmsg.textContent = items.length ? '' : '期限が過ぎた行だけなので、入れる予定がありません';
+    if (!items.length) return;
+    var text = icsMakeAll({ items: items, today: t, url: cbtn.getAttribute('data-url'), now: new Date() });
+    var u = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = u;
+    a.download = 'shikaku-daicho.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+  });
   if (body) body.addEventListener('click', function (e) {
     var b = e.target.closest('.sk-del');
     if (!b) return;

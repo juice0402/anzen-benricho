@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { icsLimit } from '../src/client/ics.mjs';
-import { DAI_KEY, daiPut, daiDel, daiRows, daiLeft, daiName } from '../src/client/daicho.mjs';
+import { icsLimit, icsMakeAll } from '../src/client/ics.mjs';
+import { DAI_KEY, daiPut, daiDel, daiRows, daiLeft, daiName, daiCal } from '../src/client/daicho.mjs';
 import { SHIKAKU, KOUSHIN_PAGES, SHIKAKU_CHECKED, BOUKA_CHECKED, NITTEI_CHECKED, koushinPath } from '../src/data/shikaku.mjs';
 import shikakuPages, { DAI_ROWS, DAI_COLS } from '../src/pages/shikaku.mjs';
 
@@ -211,4 +211,46 @@ test('台帳の紙：.psheet の中に表とサイト名と QR。0件のとき�
   const js = readFileSync(new URL('../src/client/daicho.js', import.meta.url), 'utf8');
   assert.ok(js.includes("'ほかの' + (rows.length - trs.length) + '件は画面の台帳で見る'"));
   assert.ok(js.includes('sheet.hidden = !rows.length') && js.includes('pbtn.hidden = !rows.length'), '0件は紙もボタンも出さない');
+});
+
+// 台帳をまとめてカレンダーに（#155）
+test('台帳のカレンダー：2行から1つの VCALENDAR。過ぎた日と期限切れの行は入れない', () => {
+  let l = daiPut([], 'Aさん', q('kantoku'), '2024-04-15');
+  l = daiPut(l, '', q('byouin'), '2023-02-28');
+  l = daiPut(l, 'Cさん', q('byouin'), '2019-05-01');
+  const today = new Date(2026, 10, 14);
+  const items = daiCal(l, today);
+  assert.deepEqual(items.map((x) => x.name), ['1人目：病院清掃受託責任者', 'Aさん：清掃作業監督者'], '期限切れの Cさん はとばす');
+  const url = 'https://anzen-benricho.com/shikaku/koushin/';
+  const t = icsMakeAll({ items, today, url, now: new Date(Date.UTC(2026, 10, 14, 1, 2, 3)) });
+  assert.equal(t.match(/BEGIN:VCALENDAR/g).length, 1);
+  assert.ok(t.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n') && t.endsWith('END:VCALENDAR\r\n'));
+  // 1人目（期限 2027-02-28）は6か月前が過ぎて2つ、Aさん（2030-04-15）は3つ
+  assert.equal(t.match(/BEGIN:VEVENT/g).length, 5);
+  const uids = t.replace(/\r\n /g, '').match(/^UID:.*$/gm);
+  assert.equal(new Set(uids).size, 5, 'UID がどれもちがう');
+  assert.ok(uids.includes(`UID:dai-kantoku-${l[0].id}-20300415-m6@anzen-benricho.com`));
+  const un = t.replace(/\r\n /g, '');
+  assert.match(un, /SUMMARY:Aさん：清掃作業監督者の期限まで6か月\r\n/);
+  assert.match(un, /SUMMARY:1人目：病院清掃受託責任者の期限\r\n/);
+  assert.ok(!un.includes('Cさん'), '期限切れの行の予定は入らない');
+  assert.equal(un.match(/^DESCRIPTION:https:\/\/anzen-benricho\.com\/shikaku\/koushin\/\r$/gm).length, 5, '説明は入口の URL だけ');
+  for (const x of t.split('\r\n')) assert.ok(Buffer.byteLength(x) <= 75, `75オクテットをこえる行: ${x}`);
+  assert.deepEqual(daiCal(daiPut([], 'Cさん', q('byouin'), '2019-05-01'), today), [], '全部期限切れなら0');
+});
+
+test('台帳のカレンダー：入口だけにボタン（hidden で入り、1件以上で出す）。送らない', () => {
+  const [hub, ...rest] = shikakuPages();
+  const m = hub.html.split('<main')[1];
+  assert.match(m, /<button type="button" class="ks-cal-b db-cal np" data-url="https:\/\/anzen-benricho\.com\/shikaku\/koushin\/" hidden>台帳をカレンダーに入れる<\/button>/);
+  assert.equal((m.match(/class="ks-cal-b db-cal/g) || []).length, 1, 'ボタンは1つ');
+  assert.ok(m.indexOf('db-cal') > m.indexOf('id="db-h"') && m.indexOf('db-cal') < m.indexOf('db-print'), '「A4で印刷」の上');
+  for (const p of rest) assert.ok(!p.html.split('<main')[1].split('</main>')[0].includes('db-cal'), `${p.path} には置かない`);
+  const js = readFileSync(new URL('../src/client/daicho.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('cbtn.hidden = !rows.length'), '0件はボタンを出さない');
+  assert.ok(js.includes("a.download = 'shikaku-daicho.ics'"));
+  const ics = readFileSync(new URL('../src/client/ics.mjs', import.meta.url), 'utf8');
+  for (const w of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket']) assert.ok(!ics.includes(w), `ics.mjs に ${w}`);
+  const h = js.slice(js.indexOf('if (cbtn) cbtn.addEventListener'), js.indexOf('if (body) body.addEventListener'));
+  assert.ok(h.includes('icsMakeAll') && !h.includes('daiSave') && !h.includes('setItem'), 'カレンダーのボタンは読むだけで保存しない');
 });
