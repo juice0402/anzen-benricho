@@ -15,7 +15,7 @@ const attrs = (s) =>
 
 // 計算の紙。pick が true なら資格をえらぶ（入口）、ページでは hidden で1つ
 // 資格ごとのページから入口の台帳へ（#104）
-const DAI_HREF = '/shikaku/koushin/#db-h';
+export const DAI_HREF = '/shikaku/koushin/#db-h';
 
 const form = (path, { pick = true, fixed = null, paper = '修了証書', note = '' } = {}) => `<section class="sec paper ks${pick ? ' np' : ''}" aria-labelledby="ks-h">
 <h2 class="sec-h" id="ks-h">期限を出す</h2>

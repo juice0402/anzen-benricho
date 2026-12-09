@@ -14,6 +14,7 @@ import { GYOSHU } from '../data/gyoshu.mjs';
 import { homeDesc } from '../describe.mjs';
 import { NAYAMI } from '../data/nayami.mjs';
 import { calSub } from '../koyomi.mjs';
+import { DAI_HREF } from './shikaku.mjs';
 
 // テーマの中身の短い説明（seoName のかっこの中）
 const sub = (t) => (t.seoName && t.seoName.includes('（') ? t.seoName.slice(t.seoName.indexOf('（') + 1, -1) : '');
@@ -83,6 +84,7 @@ ${themes.some((t) => t.quiz) ? `<p class="u-note hs-q"><a href="/anzen/${month}/
     )
     .join('')}</ol>
 ${calSub()}
+<p class="u-note dai-near" hidden><a href="${DAI_HREF}">資格の期限が近い人</a></p>
 </section>
 <section class="hs" aria-labelledby="sr-h">
 <h2 class="hs-h" id="sr-h">調べる</h2>
@@ -99,7 +101,7 @@ ${adSlot('home')}`;
       ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: ['安全衛生便利帳', 'anzen-benricho'], url: `${SITE.url}/`, inLanguage: 'ja' }],
       path: '/',
       body,
-      js: script('remember') + '\n' + clientLib('rec') + '\n' + script('rec'),
+      js: script('remember') + '\n' + clientLib('rec') + '\n' + script('rec') + '\n' + clientLib('ics') + '\n' + clientLib('daicho') + '\n' + script('dai-near'),
       isHome: true,
       feed: true,
       wide: true,
