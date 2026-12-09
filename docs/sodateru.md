@@ -306,7 +306,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
-### [ ] 知識のページの「職場で確かめる」のチェックを端末に残す
+### [x] 知識のページの「職場で確かめる」のチェックを端末に残す（#159）
 - やること：知識のページ（src/pages/kihon.mjs で作る `/kihon/*`・`/kagaku/*`・`/anzen/nenkan/`。/anzen/nenkan/ も src/data/kihon/nenkan.mjs の check を checkBlock で出すので入れる。法改正のページ /hourei/ は含めない＝法改正の項目の anzen-hourei-todo-v1 が受け持つ）のチェック欄（`checkBlock` が作る `.sec-todo .todo` の中のチェック欄）で付けたチェックを、端末の localStorage の新しいキー `anzen-kihon-todo-v1` に残し、次に開いたときにも付いているようにする。中身は `{ <ページのパス>: [チェックした行の文] }`（行の番号ではなく文で覚える。法改正のページの anzen-hourei-todo-v1 と同じ考え方）。どのページにも読まれている src/client/kihon.js に小さな塊を足す（新しいファイルは作らない）。対象は `.sec-todo .todo` の中のチェック欄だけ（道具の欄・紙の欄はまぜない）。読み書きは try/catch で包む。プライバシーポリシー（src/pages/info.mjs の `STORED`）に「知識のページのチェック欄で付けたチェック」を1行足す
 - 順番：「法改正のページの「職場ですること」のチェックを端末に残す」と「ヒヤリハットを端末に残す帳（その1）」のあと（同じ src/pages/info.mjs の STORED をさわる。マージ待ちなら、いちばん新しいそのブランチの上に積み、PR の本文に「#◯ のあとにマージ」）
 - できあがりの条件：`npm run check` が緑。テスト（tests/kihon.test.mjs か新しいテスト）で、キーの名前・送らない（fetch・sendBeacon・XMLHttpRequest がない）・プライバシーポリシーの STORED にある、を見る。Playwright で /kihon/setsubi/ のチェックを2つ付けて開き直すと付いたまま・/kagaku/mazenai/ には付かない・業種をえらびかえて見えなくなった節のチェックも消えない、を確かめた。印刷（.psheet の紙）は変わらない

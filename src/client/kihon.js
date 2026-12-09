@@ -221,3 +221,27 @@
     if (box) box.addEventListener('click', function () { setTimeout(run, 0); });
   }
 })();
+
+// 「職場で確かめる」などのチェック欄（checkBlock の .sec-todo .todo）で付けたチェックを端末に残す（#159）
+// localStorage の anzen-kihon-todo-v1 に { <ページのパス>: [チェックした行の文] }。文で覚える（データの文を直したら外れてよい）。送らない
+(function () {
+  var KEY = 'anzen-kihon-todo-v1';
+  var boxes = document.querySelectorAll('.sec-todo .todo input[type="checkbox"]');
+  if (!boxes.length) return;
+  var path = location.pathname.replace(/index\.html$/, '');
+  function text(b) { var s = b.parentNode.querySelector('span'); return s ? s.textContent : ''; }
+  function load() {
+    try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+  }
+  var saved = load()[path];
+  if (Array.isArray(saved)) Array.prototype.forEach.call(boxes, function (b) { b.checked = saved.indexOf(text(b)) > -1; });
+  function save() {
+    var o = load(), on = [];
+    Array.prototype.forEach.call(boxes, function (b) { if (b.checked && on.indexOf(text(b)) < 0) on.push(text(b)); });
+    if (on.length) o[path] = on; else delete o[path];
+    try {
+      if (Object.keys(o).length) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY);
+    } catch (e) {}
+  }
+  Array.prototype.forEach.call(boxes, function (b) { b.addEventListener('change', save); });
+})();
