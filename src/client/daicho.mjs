@@ -2,7 +2,7 @@
 // 保存は localStorage の anzen-shikaku-v1（送らない）。1件は { id, n: 呼び名, k: 資格のキー, s: 資格の名前, d: 修了日, lim: 期限 }（日付は YYYY-MM-DD）
 // 同じ呼び名・同じ資格は上書き。呼び名が空の行どうしは上書きせず足す。期限は ics.mjs の icsLimit（計算と同じ数え方）
 // ページでは export と import を外し、ics.mjs のあと・daicho.js の前に入れる
-import { icsLimit } from './ics.mjs';
+import { icsLimit, icsEvents, icsDay } from './ics.mjs';
 
 export var DAI_KEY = 'anzen-shikaku-v1';
 export var DAI_NAME_MAX = 10;
@@ -43,6 +43,13 @@ export function daiRows(list, today) {
   return list
     .map(function (x) { return { r: x, who: x.n || no[x.id] + '人目', left: Math.round((daiDate(x.lim) - today) / 86400000) }; })
     .sort(function (a, b) { return a.r.lim < b.r.lim ? -1 : a.r.lim > b.r.lim ? 1 : a.r.id - b.r.id; });
+}
+// 台帳をまとめてカレンダーに入れる行（#155）：期限の近い順。予定が1つもない行（期限切れ）はとばす
+// 予定の名前は「<呼び名>：<資格>」。UID は dai-<資格のkey>-<行のid>-<期限の日>（そのあとに -m6・-m1・-lim）
+export function daiCal(list, today) {
+  return daiRows(list, today)
+    .map(function (x) { var lim = daiDate(x.r.lim); return { uid: 'dai-' + x.r.k + '-' + x.r.id + '-' + icsDay(lim), name: x.who + '：' + x.r.s, lim: lim }; })
+    .filter(function (it) { return icsEvents(it.name, it.lim, today, '').length > 0; });
 }
 // 表の「あと」の欄：過ぎたら「期限切れ」
 export function daiLeft(left) {

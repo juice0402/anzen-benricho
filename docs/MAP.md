@@ -24,7 +24,7 @@
 | `rakuten.mjs` | 楽天の商品のえらび方・値段の幅・クレジット |
 | `pack-check.mjs`・`pack-line.mjs` | 法人パックの支払いの確かめ・パックへの1行 |
 | `pages/*.mjs` | ページ：`home` トップ、`gyoshu` 業種の入口、`theme` テーマの入口と業種のページ、`months` 月の一覧・◯月号・問題集、`kihon` 知識のページと目次、`kihon-tools` 計算の道具、`hourei` 法改正、`shikaku` 資格の更新、`soroeru` そろえる物、`yomimono` 読みもの、`kiroku` 1年の実施記録、`pack` 法人パック、`info` about・プライバシー・免責・404 |
-| `client/*.js`・`*.mjs` | ブラウザ用：`gyoshu` 印刷・コピー・業種を覚える、`remember` 覚えた業種、`hourei` うちの職場の印、`hourei-todo` 法改正のページの「職場ですること」のチェック、`koushin`・`ics`・`daicho` 資格の期限・.ics・台帳、`kihon` 判定・道具・印刷、`sokutei` 測る記録帳、`hiyari` ヒヤリハットの帳、`quiz`・`quiz-shu` 今月の1問と問題集、`rec` 今年度の記録、`pack`・`pack-sale` 法人パック |
+| `client/*.js`・`*.mjs` | ブラウザ用：`gyoshu` 印刷・コピー・業種を覚える、`remember` 覚えた業種、`hourei` うちの職場の印、`hourei-todo` 法改正のページの「職場ですること」のチェック、`koushin`・`ics`・`daicho` 資格の期限・.ics・台帳、`dai-near` トップの「資格の期限が近い人」、`kihon` 判定・道具・印刷、`sokutei` 測る記録帳、`hiyari` ヒヤリハットの帳、`quiz`・`quiz-shu` 今月の1問と問題集、`rec` 今年度の記録、`pack`・`pack-sale` 法人パック |
 | `styles/` | `base.css` 骨組みと紙、`site.css` 色と飾り（写真ふう）、`print.css` A4 1枚、`pack.css` 法人パック |
 
 ## データ（src/data）

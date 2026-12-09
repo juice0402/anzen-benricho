@@ -46,30 +46,49 @@ export function icsEvents(name, lim, today, memo6) {
   ];
   return list.filter(function (e) { return e.d >= today; });
 }
+// 予定1つ分の行（VEVENT）。uid は「@」の前まで、memo は DESCRIPTION の文
+export function icsVevent(uid, e, stamp, memo) {
+  return [
+    'BEGIN:VEVENT',
+    'UID:' + uid + '@anzen-benricho.com',
+    'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + icsDay(e.d),
+    'DTEND;VALUE=DATE:' + icsDay(new Date(e.d.getFullYear(), e.d.getMonth(), e.d.getDate() + 1)),
+    'SUMMARY:' + icsText(e.t),
+    'DESCRIPTION:' + icsText(memo),
+    'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:' + icsText(e.t),
+    'TRIGGER;RELATED=START:PT9H',
+    'END:VALARM',
+    'END:VEVENT',
+  ];
+}
+// VCALENDAR の外側でつつみ、1行ずつ折り返す
+export function icsWrap(body) {
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//anzen-benricho.com//koushin//JA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(body, ['END:VCALENDAR']);
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
 export function icsMake(o) {
   var stamp = icsStamp(o.now);
-  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//anzen-benricho.com//koushin//JA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  var body = [];
   var ev = icsEvents(o.name, o.lim, o.today, o.memo6);
   for (var i = 0; i < ev.length; i++) {
     var e = ev[i];
     var memo = (e.m ? e.m + '\n' : '') + o.url;
-    lines.push(
-      'BEGIN:VEVENT',
-      'UID:' + o.key + '-' + icsDay(o.lim) + '-' + e.k + '@anzen-benricho.com',
-      'DTSTAMP:' + stamp,
-      'DTSTART;VALUE=DATE:' + icsDay(e.d),
-      'DTEND;VALUE=DATE:' + icsDay(new Date(e.d.getFullYear(), e.d.getMonth(), e.d.getDate() + 1)),
-      'SUMMARY:' + icsText(e.t),
-      'DESCRIPTION:' + icsText(memo),
-      'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM',
-      'ACTION:DISPLAY',
-      'DESCRIPTION:' + icsText(e.t),
-      'TRIGGER;RELATED=START:PT9H',
-      'END:VALARM',
-      'END:VEVENT'
-    );
+    body = body.concat(icsVevent(o.key + '-' + icsDay(o.lim) + '-' + e.k, e, stamp, memo));
   }
-  lines.push('END:VCALENDAR');
-  return lines.map(icsFold).join('\r\n') + '\r\n';
+  return icsWrap(body);
+}
+// 台帳の全部の行を1つの .ics に（#155）。items は { uid, name, lim }（daicho.mjs の daiCal）。DESCRIPTION は入口の URL だけ
+export function icsMakeAll(o) {
+  var stamp = icsStamp(o.now);
+  var body = [];
+  for (var j = 0; j < o.items.length; j++) {
+    var it = o.items[j];
+    var ev = icsEvents(it.name, it.lim, o.today, '');
+    for (var i = 0; i < ev.length; i++) body = body.concat(icsVevent(it.uid + '-' + ev[i].k, ev[i], stamp, o.url));
+  }
+  return icsWrap(body);
 }

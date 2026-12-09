@@ -15,7 +15,7 @@ const attrs = (s) =>
 
 // 計算の紙。pick が true なら資格をえらぶ（入口）、ページでは hidden で1つ
 // 資格ごとのページから入口の台帳へ（#104）
-const DAI_HREF = '/shikaku/koushin/#db-h';
+export const DAI_HREF = '/shikaku/koushin/#db-h';
 
 const form = (path, { pick = true, fixed = null, paper = '修了証書', note = '' } = {}) => `<section class="sec paper ks${pick ? ' np' : ''}" aria-labelledby="ks-h">
 <h2 class="sec-h" id="ks-h">期限を出す</h2>
@@ -54,6 +54,7 @@ const nitteiBlock = (n) => `<section class="sec paper" aria-labelledby="nt-h">
 const js = () => `${clientLib('ics')}\n${script('koushin')}\n${clientLib('daicho')}\n${script('daicho')}`;
 
 // 資格の期限の台帳（#102）：入口の計算の下。記録は端末の中だけ（src/client/daicho.mjs・daicho.js。localStorage anzen-shikaku-v1）
+// まとめてカレンダー（#155）：1件以上あるときだけ「台帳をカレンダーに入れる」（全部の行を1つの .ics に。端末の中で作る）
 // 印刷（#104）：1件以上あるときだけ A4 の紙（.psheet。画面には出さず印刷だけ）と「A4で印刷」。行は DAI_ROWS で増やさない。入りきらない分は紙の下に1行
 export const DAI_ROWS = 16;
 export const DAI_COLS = ['呼び名', '資格', '修了日', '期限', 'あと', '済'];
@@ -68,6 +69,8 @@ const daichoBlock = (path) => `<section class="sec paper ks-db" aria-labelledby=
 <p class="ps-note db-more" hidden></p>
 <p class="ps-foot"><span>${esc(SITE.name)}</span><span>${SITE.url.replace('https://', '')}</span>${qrSvg(SITE.url + path)}</p>
 </div></div>
+<button type="button" class="ks-cal-b db-cal np" data-url="${SITE.url}${path}" hidden>台帳をカレンダーに入れる</button>
+<p class="ks-hint db-cmsg np" aria-live="polite" hidden></p>
 <button class="btn print-btn db-print" type="button" hidden>A4で印刷</button>
 </section>`;
 

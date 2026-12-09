@@ -288,7 +288,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-22）
 
-### [ ] トップに「資格の期限が近い人」の1行（台帳から）
+### [x] トップに「資格の期限が近い人」の1行（台帳から）（#153）
 - やること：トップ（src/pages/home.mjs）の「これからの予定」の節の終わり（`calSub()` のあと）に、ふだんは隠した1行 `<p class="u-note dai-near" hidden>` を置き、端末の資格の期限の台帳（localStorage `anzen-shikaku-v1`・#102）に、期限まで180日以内か期限切れの行があるときだけ、「資格の期限が近い人 ◯人・あと◯日」（いちばん近い行の残りの日数。期限切れなら「期限切れ」）を、台帳 `/shikaku/koushin/#db-h` への文字のリンクで出す。台帳の読み取りと日数はいまの src/client/daicho.mjs（daiLoad・daiRows・daiLeft）を使い、トップの js に `clientLib('ics')`・`clientLib('daicho')` と新しい小さな `src/client/dai-near.js` を足す（同じ計算を2か所に書かない）。記録を新しく保存しない（読むだけ）
 - できあがりの条件：`npm run check` が緑。テスト（tests/shikaku.test.mjs か新しいテスト）で、トップに `dai-near` の行が hidden で入っている・送らない（fetch・sendBeacon・XMLHttpRequest がない）を見る。Playwright で、台帳が0件・期限が200日先の1件だけ・30日先と期限切れの2件、の3つで開き、1つめと2つめは出ない・3つめは「2人・期限切れ」が出る、を確かめた。トップのページの重さ（gzip）の増え方を PR の本文に書いた。スマホ（390×660）でトップの1画面めが変わっていないことをスクショで見た
 - 決まったこと：楽しさの7つの②「呼び戻せる入口」③「積み上がるもの」（連絡 C-016・claude/site-principles.md の「楽しさで、わざわざ来てもらう」）と、連絡 C-026 の③「自分の数字が残る」：台帳に残した数字が、次にトップを開いたときに見える。資格の更新はいちばん表示の多いページ（claude/search-data-anzen.md の 11/11 の回：/shikaku/koushin/ 69表示・8.0位）。記録は端末の中だけで送らない（CLAUDE.md）。新しい保存のキーは作らないので、プライバシーポリシーの STORED は変えない。トップのいちばん上は「◯月の掲示と朝礼」のまま（CLAUDE.md の「トップ」）。anzen は検索の「くらべ役」で作りを大きく変えない（claude/common-tasks.md の C-028）＝1行だけ足す
@@ -297,7 +297,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-22）
 
-### [ ] 資格の期限の台帳を、まとめてカレンダーに入れる
+### [x] 資格の期限の台帳を、まとめてカレンダーに入れる（#155）
 - やること：資格の更新の入口 `/shikaku/koushin/` の台帳の節（src/pages/shikaku.mjs の `daichoBlock`）に、「台帳をカレンダーに入れる」のボタンを1つ足す。押すと、台帳の全部の行について、いまの「カレンダーに入れる」と同じ予定（期限・6か月前・1か月前の終日の予定・朝9時の通知・今日より前の日は入れない）を1つの .ics にまとめ、端末の中で作ってダウンロードする（ファイル名 `shikaku-daicho.ics`。送らない）。予定の名前は「<呼び名>：<資格>の期限まで6か月」の形（呼び名は daiRows の who のまま。呼び名のない行は「1人目」など）。作り方は src/client/ics.mjs：いまの icsMake の VEVENT を作る所を関数に分けて、行ごとに使う（icsMake の出力は1文字も変えない）。行を集めるのは src/client/daicho.mjs に小さな関数を足し、ボタンの動きは src/client/daicho.js（ダウンロードの形は koushin.js の .ics と同じ Blob と a.download）。記録を新しく保存しない（読むだけ）
 - できあがりの条件：`npm run check` が緑。tests/ics.test.mjs のいまのテストがそのまま通る（icsMake が変わっていない）。テスト（tests/shikaku.test.mjs か tests/ics.test.mjs）に、2行の台帳から1つの VCALENDAR ができ、VEVENT の数が過ぎた日を除いた数・UID がどれもちがう・SUMMARY に呼び名と資格が入る・期限切れの行からは予定が入らない・どの行も75オクテット以内（icsFold）、送らない（fetch・sendBeacon・XMLHttpRequest がない）、を足した。Playwright で anzen-shikaku-v1 に2件入れて開き、ボタンを押すとダウンロードが1つ起き、中の VEVENT の数が合う。台帳が0件のときはボタンが出ない。印刷（台帳の A4 の紙）は1枚のまま。スマホ（390×660）とパソコン（1280×800）のスクショを並べて1枚にし、claude/site-principles.md の「使わないもの」と照らした
 - 決まったこと：楽しさの7つの②「呼び戻せる入口（カレンダーの購読など）」③「積み上がるもの」（連絡 C-016・claude/site-principles.md の「楽しさで、わざわざ来てもらう」）と、連絡 C-026 の③「自分の数字が残る」（11/6 しょーくん「自分で計算できるなどの来る理由を継続していくことが大切」・claude/common-tasks.md）。資格の更新はいちばん表示の多いページ（claude/search-data-anzen.md の 11/11 の回：/shikaku/koushin/ 69表示・8.0位・0クリック）。期限の予定は「期限・6か月前・1か月前の終日の予定（朝9時に通知、過ぎた日は入れない）」（docs/shikumi.md の「資格の更新の期限」）。記録は端末の中だけで送らない（CLAUDE.md）。新しい保存のキーは作らないので、プライバシーポリシーの STORED は変えない

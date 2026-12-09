@@ -230,7 +230,7 @@ body { background: #fff; }
 .legend a { color: var(--link); }
 .cal-sub { display: grid; gap: 2px; margin-top: 4px; }
 .cal-sub > p:first-child a { display: inline-block; padding: 10px 0; font-weight: 700; color: var(--link); }
-.cal-sub .u-note a { color: var(--link); display: inline-block; padding: 6px 0; }
+.cal-sub .u-note a, .dai-near a { color: var(--link); display: inline-block; padding: 6px 0; }
 .qz { display: grid; gap: 8px; }
 .qz + .qz { margin-top: 18px; }
 .qz-t { font-size: 13px; color: var(--muted); }
