@@ -316,7 +316,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
-### [ ] 洗剤をまぜない：うちの洗剤の表（その1：表に残す・消す）
+### [x] 洗剤をまぜない：うちの洗剤の表（その1：表に残す・消す）（#161）
 - やること：まぜない判定のページ `/kagaku/mazenai/`（src/data/kihon/mazenai.mjs・道具 `mazenai`）の道具の下（kihon-tools.mjs の TOOLS の `after`。記録帳 sokutei と同じ置き方）に「うちの洗剤の表」を足す。欄は 呼び名（`inputmode="text"`・`maxlength="20"`）と 種類（toolData.types の7つから1つ。いまの2つの欄と同じ選択の欄）と「表に残す」。localStorage の新しいキー `anzen-senzai-v1` に残し（送らない）、その下に残した洗剤の表（呼び名・種類・1行ずつ消せる。表は記録帳と同じ sk-t）。足す・消す・読み書きは新しい部品 `src/client/senzai.mjs`（sokutei.mjs と同じく、ページでは export を外して `clientLib('senzai')` で入れる）、画面の動きは `src/client/senzai.js`。kihon.mjs の js の読み分けに mazenai を足す。プライバシーポリシー（src/pages/info.mjs の `STORED`）に「洗剤の表に残した呼び名と種類」を1行。危ない組み合わせを出すのはその2
 - 順番：「ヒヤリハットを端末に残す帳（その1）」と「知識のページの「職場で確かめる」のチェックを端末に残す」のあと（どれも src/pages/kihon.mjs の js の読み分けか src/client/kihon.js と、info.mjs の STORED をさわる。マージ待ちなら、いちばん新しいそのブランチの上に積み、PR の本文に「#◯ のあとにマージ」）
 - できあがりの条件：`npm run check` が緑。新しい tests/senzai.test.mjs で、キーの名前・送らない（fetch・sendBeacon・XMLHttpRequest がない）・足すと消すの動き・呼び名が空なら残さない・30件をこえたら残さない・types にない種類は残さない・STORED にある、を見る。呼び名に `<b>` などを入れても HTML にならない（textContent）。紙（いまの「洗剤をまぜない」のポスター）の印刷はいままでどおり A4 1枚（Playwright で PDF にして数える）。スマホ（390×660）とパソコン（1280×800）のスクショを並べて1枚にし、claude/site-principles.md の「使わないもの」と照らした

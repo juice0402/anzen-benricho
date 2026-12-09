@@ -329,7 +329,7 @@ ${srcBlock(p)}`;
       corner: cornerFor(p),
       body,
       // 端末に残す記録帳（測る記録帳・ヒヤリハットの帳）は、部品（.mjs）とその画面の動き（.js）も入れる
-      js: p.tool === 'sokutei' || p.tool === 'hiyari' ? `${clientLib(p.tool)}\n${script('kihon')}\n${script(p.tool)}` : script('kihon'),
+      js: p.tool === 'sokutei' || p.tool === 'hiyari' ? `${clientLib(p.tool)}\n${script('kihon')}\n${script(p.tool)}` : p.tool === 'mazenai' ? `${clientLib('senzai')}\n${script('kihon')}\n${script('senzai')}` : script('kihon'),
       crumbs: crumbsFor(p),
     }),
   };
