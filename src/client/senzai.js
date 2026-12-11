@@ -1,5 +1,6 @@
 // うちの洗剤の表（#161）：呼び名と種類を入れて「表に残す」で端末の中だけに残し、下に表（localStorage anzen-senzai-v1。送らない）
-// 部品は senzai.mjs（ページではこのスクリプトの前に入る）。字は textContent で入れる（HTML にしない）。危ない組み合わせを出すのはその2
+// 部品は senzai.mjs（ページではこのスクリプトの前に入る）。字は textContent で入れる（HTML にしない）
+// 表の下の sz-out に、表の中のまぜると危ない組み合わせ（szPairs。#163）。文は toolData.rules の text のまま
 (function () {
   var tb = document.querySelector('.ktool[data-tool="mazenai"]');
   if (!tb) return;
@@ -13,6 +14,7 @@
   var msg = tb.querySelector('.sz-msg');
   var body = tb.querySelector('.sz-body');
   var none = tb.querySelector('.sz-none');
+  var out = tb.querySelector('.sz-out');
   var store = szLoad();
   var draw = function () {
     body.textContent = '';
@@ -34,6 +36,15 @@
       tr.appendChild(c);
       body.appendChild(tr);
     });
+    out.textContent = '';
+    szPairs(store, td.rules).forEach(function (s) {
+      var p = document.createElement('p');
+      var w = document.createElement('b');
+      w.textContent = s;
+      p.appendChild(w);
+      out.appendChild(p);
+    });
+    out.hidden = !out.firstChild;
     none.hidden = store.length > 0;
     body.parentNode.parentNode.hidden = !store.length;
   };
