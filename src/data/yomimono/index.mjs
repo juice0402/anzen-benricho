@@ -1,5 +1,6 @@
 // 読みもの（/yomimono/）。1本1ファイル、ここに新しい順に並べる（目次とトップの「調べる」の本数はここから）
 // 書き方とネタの山は docs/yomimono-neta.md。決まりは tests/yomimono.test.mjs
+import hiyariAtsumaranai from './hiyari-atsumaranai.mjs';
 import yubisashiTouchCall from './yubisashi-touch-call.mjs';
 import iinkai50ninMiman from './iinkai-50nin-miman.mjs';
 import kagoshaAnzen from './kagosha-anzen.mjs';
@@ -10,5 +11,5 @@ import touketsuIriguchi from './touketsu-iriguchi.mjs';
 import kashitsukiTeire from './kashitsuki-teire.mjs';
 import fuyuNeta from './fuyu-neta.mjs';
 
-export const YOMIMONO = [yubisashiTouchCall, iinkai50ninMiman, kagoshaAnzen, youtsuOmosaMeyasu, koureiTentouMinaoshi, chuboYukaKutsu, touketsuIriguchi, kashitsukiTeire, fuyuNeta];
+export const YOMIMONO = [hiyariAtsumaranai, yubisashiTouchCall, iinkai50ninMiman, kagoshaAnzen, youtsuOmosaMeyasu, koureiTentouMinaoshi, chuboYukaKutsu, touketsuIriguchi, kashitsukiTeire, fuyuNeta];
 export const yomimonoPath = (y) => `/yomimono/${y.slug}/`;
