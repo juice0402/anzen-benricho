@@ -26,9 +26,16 @@ ${num('kt-hr', 'この人の週の所定労働時間（時間）')}${num('kt-nr'
 <p class="kt-def">${esc(d.note)}</p>`,
   }),
   // 洗剤を「まぜない」：2つの種類をえらぶと、まぜると危ないかが出る
+  // うちの洗剤の表（#161）：判定の下に、呼び名と種類を端末の中だけに残す表（src/client/senzai.js。記録帳 sokutei と同じ部品と表）
   mazenai: (d) => ({
     h: '2つの洗剤の種類をえらぶ',
     body: `<div class="kt-in">${pick('kt-a', d.input.a, d.types)}${pick('kt-b', d.input.b, d.types)}</div>`,
+    after: `<h3 class="sk-h">${esc(d.senzai.h)}</h3>
+<div class="kt-in sk-in"><label for="sz-n">${esc(d.senzai.n)}<input id="sz-n" type="text" inputmode="text" maxlength="20" autocomplete="off" placeholder="${esc(d.senzai.ph)}"></label>${pick('sz-t', d.senzai.t, d.types)}</div>
+<button type="button" class="ks-cal-b sz-save">${esc(d.senzai.save)}</button>
+<p class="ks-hint sz-msg" aria-live="polite"></p>
+<div class="sk-wrap" hidden><table class="sk-t sz-t"><thead><tr><th>${esc(d.senzai.n)}</th><th>${esc(d.senzai.t)}</th><th></th></tr></thead><tbody class="sz-body"></tbody></table></div>
+<p class="ks-hint sz-none">${esc(d.senzai.none)}</p>`,
   }),
   // 化学物質管理者・保護具着用管理責任者が要るか
   kanrisha: (d) => ({

@@ -121,3 +121,23 @@ test('議事録：どのテーマの議題も紙の議題の行に収まる', ()
   assert.equal(r.kb, '-');
   assert.match(r.v, /労働基準監督署に確認/);
 });
+
+// チェック欄のチェックを端末に残す（#159）：キーの名前・送らない・プライバシーポリシーに書く・知識のページで読む
+test('知識のページ：チェック欄のチェックは anzen-kihon-todo-v1 に残し、送らない', async () => {
+  const { readFileSync } = await import('node:fs');
+  const js = readFileSync(new URL('../src/client/kihon.js', import.meta.url), 'utf8');
+  const blk = js.slice(js.indexOf("var KEY = 'anzen-kihon-todo-v1'"));
+  assert.ok(js.includes("var KEY = 'anzen-kihon-todo-v1'"));
+  assert.ok(blk.includes(".sec-todo .todo input[type=\"checkbox\"]"), '道具の欄・紙の欄とまぜない');
+  assert.ok(/try \{[^}]*localStorage\.getItem\(KEY/.test(blk) && /try \{\s*if \(Object\.keys\(o\)\.length\) localStorage\.setItem/.test(blk), 'localStorage は try/catch で包む');
+  for (const w of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'navigator.share', '.submit(', 'new Image']) assert.ok(!js.includes(w), `kihon.js に ${w}`);
+  const info = readFileSync(new URL('../src/pages/info.mjs', import.meta.url), 'utf8');
+  const stored = info.match(/const STORED = \[(.*)\];/)[1];
+  assert.ok(stored.includes("'知識のページのチェック欄で付けたチェック'"), 'プライバシーポリシーの STORED');
+  const { default: kihonPages } = await import('../src/pages/kihon.mjs');
+  const pages = kihonPages();
+  for (const p of KIHON.filter((x) => (x.check || []).length)) {
+    const html = pages.find((x) => x.path === p.path).html;
+    assert.ok(html.includes('anzen-kihon-todo-v1') && html.includes('class="sec sec-todo'), `${p.path} のスクリプトとチェック欄`);
+  }
+});

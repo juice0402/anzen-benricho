@@ -332,6 +332,7 @@ li[hidden], .ktbl div[hidden], .sec[hidden] { display: none; }
 .pn-pick { margin-bottom: 4px; }
 .hy-t td:nth-child(n+2):not(:last-child) { white-space: normal; word-break: break-all; min-width: 5em; }
 .hy-t td:nth-child(3) { min-width: 9em; }
+.sz-t td:first-child { white-space: normal; word-break: break-all; min-width: 8em; }
 .hy-wide { grid-column: 1 / -1; }
 .kt-in .hy-wide input[type="text"] { max-width: none; }
 .hy-mw { margin-bottom: 6px; }

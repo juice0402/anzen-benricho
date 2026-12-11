@@ -306,7 +306,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
-### [ ] 知識のページの「職場で確かめる」のチェックを端末に残す
+### [x] 知識のページの「職場で確かめる」のチェックを端末に残す（#159）
 - やること：知識のページ（src/pages/kihon.mjs で作る `/kihon/*`・`/kagaku/*`・`/anzen/nenkan/`。/anzen/nenkan/ も src/data/kihon/nenkan.mjs の check を checkBlock で出すので入れる。法改正のページ /hourei/ は含めない＝法改正の項目の anzen-hourei-todo-v1 が受け持つ）のチェック欄（`checkBlock` が作る `.sec-todo .todo` の中のチェック欄）で付けたチェックを、端末の localStorage の新しいキー `anzen-kihon-todo-v1` に残し、次に開いたときにも付いているようにする。中身は `{ <ページのパス>: [チェックした行の文] }`（行の番号ではなく文で覚える。法改正のページの anzen-hourei-todo-v1 と同じ考え方）。どのページにも読まれている src/client/kihon.js に小さな塊を足す（新しいファイルは作らない）。対象は `.sec-todo .todo` の中のチェック欄だけ（道具の欄・紙の欄はまぜない）。読み書きは try/catch で包む。プライバシーポリシー（src/pages/info.mjs の `STORED`）に「知識のページのチェック欄で付けたチェック」を1行足す
 - 順番：「法改正のページの「職場ですること」のチェックを端末に残す」と「ヒヤリハットを端末に残す帳（その1）」のあと（同じ src/pages/info.mjs の STORED をさわる。マージ待ちなら、いちばん新しいそのブランチの上に積み、PR の本文に「#◯ のあとにマージ」）
 - できあがりの条件：`npm run check` が緑。テスト（tests/kihon.test.mjs か新しいテスト）で、キーの名前・送らない（fetch・sendBeacon・XMLHttpRequest がない）・プライバシーポリシーの STORED にある、を見る。Playwright で /kihon/setsubi/ のチェックを2つ付けて開き直すと付いたまま・/kagaku/mazenai/ には付かない・業種をえらびかえて見えなくなった節のチェックも消えない、を確かめた。印刷（.psheet の紙）は変わらない
@@ -316,7 +316,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
-### [ ] 洗剤をまぜない：うちの洗剤の表（その1：表に残す・消す）
+### [x] 洗剤をまぜない：うちの洗剤の表（その1：表に残す・消す）（#161）
 - やること：まぜない判定のページ `/kagaku/mazenai/`（src/data/kihon/mazenai.mjs・道具 `mazenai`）の道具の下（kihon-tools.mjs の TOOLS の `after`。記録帳 sokutei と同じ置き方）に「うちの洗剤の表」を足す。欄は 呼び名（`inputmode="text"`・`maxlength="20"`）と 種類（toolData.types の7つから1つ。いまの2つの欄と同じ選択の欄）と「表に残す」。localStorage の新しいキー `anzen-senzai-v1` に残し（送らない）、その下に残した洗剤の表（呼び名・種類・1行ずつ消せる。表は記録帳と同じ sk-t）。足す・消す・読み書きは新しい部品 `src/client/senzai.mjs`（sokutei.mjs と同じく、ページでは export を外して `clientLib('senzai')` で入れる）、画面の動きは `src/client/senzai.js`。kihon.mjs の js の読み分けに mazenai を足す。プライバシーポリシー（src/pages/info.mjs の `STORED`）に「洗剤の表に残した呼び名と種類」を1行。危ない組み合わせを出すのはその2
 - 順番：「ヒヤリハットを端末に残す帳（その1）」と「知識のページの「職場で確かめる」のチェックを端末に残す」のあと（どれも src/pages/kihon.mjs の js の読み分けか src/client/kihon.js と、info.mjs の STORED をさわる。マージ待ちなら、いちばん新しいそのブランチの上に積み、PR の本文に「#◯ のあとにマージ」）
 - できあがりの条件：`npm run check` が緑。新しい tests/senzai.test.mjs で、キーの名前・送らない（fetch・sendBeacon・XMLHttpRequest がない）・足すと消すの動き・呼び名が空なら残さない・30件をこえたら残さない・types にない種類は残さない・STORED にある、を見る。呼び名に `<b>` などを入れても HTML にならない（textContent）。紙（いまの「洗剤をまぜない」のポスター）の印刷はいままでどおり A4 1枚（Playwright で PDF にして数える）。スマホ（390×660）とパソコン（1280×800）のスクショを並べて1枚にし、claude/site-principles.md の「使わないもの」と照らした
