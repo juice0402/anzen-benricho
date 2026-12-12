@@ -128,6 +128,8 @@ export default {
     { t: '10人・50人で変わる決まり', href: '/kihon/ninzu/' },
     { t: '法改正の一覧', href: '/hourei/' },
   ],
+  // そろえる物へ1行（#166。src/data/kau.mjs の key）
+  kau: 'shodo',
   src: [
     { t: 'e-Gov法令検索 事務所衛生基準規則（4条・5条・7条・10条・17条・17条の2・21条・23条）', u: 'https://laws.e-gov.go.jp/law/347M50002000043' },
     { t: 'e-Gov法令検索 労働安全衛生規則（604条・618条・628条・628条の2・633条）', u: 'https://laws.e-gov.go.jp/law/347M50002000032' },
