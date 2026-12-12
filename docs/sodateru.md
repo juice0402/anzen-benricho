@@ -336,7 +336,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
-### [ ] 設備の決まりのページから、そろえる物（照度計）へ1行（買う理由・その6）
+### [x] 設備の決まりのページから、そろえる物（照度計）へ1行（買う理由・その6）（#166）
 - やること：知識のページ `/kihon/setsubi/`（職場の明るさ・トイレの数・救急箱。src/data/kihon/setsubi.mjs）の「あわせて見る」（src/pages/kihon.mjs の `relatedBlock`）の最後・読みものの行（yomiBackLi）の前に、「そろえる物：照度計」の文字のリンク（`/soroeru/shodo/`）を1行足す。知識のページのデータに、なくてもよい欄 `kau: '<KAU の key>'` を足し、relatedBlock がその物のページがあるとき（KAU_READY にあるとき）だけ `<li><a href="/soroeru/<key>/">そろえる物：<物の名前></a></li>` を出す（読みものの kauLineReading と同じ形）。setsubi に `kau: 'shodo'` を入れる。ほかの知識のページには入れない
 - できあがりの条件：`npm run check` が緑。tests/kau.test.mjs に、kau のある知識のページの dist に /soroeru/<key>/ へのリンクが1つだけある・kau の key が KAU_READY にある・kau のない知識のページには「そろえる物：」の行がない、を足した。/kihon/setsubi/ の title・説明文・1画面めは変わらない。スマホ（390×660）で「あわせて見る」のスクショを撮り、claude/site-principles.md の「使わないもの」と照らした
 - 決まったこと：連絡 C-025「買いに来る理由がある人を集める」（claude/site-principles.md の同じ節：仕事で要るもの・なぜ今かを数字で）。照度計の why の数字（事務作業の机の上は300ルクス以上）は知識のページ setsubi の事務所則の数字（src/data/kau.mjs の頭の注記）で、setsubi のチェックに「机の上や手元の明るさを、照度計で測った」（法令の義務）がある。楽天の商品はそろえる物のページだけ、ほかのページからは文字のリンクだけ（CLAUDE.md の「中身の決まり」）。テーマのページ（#94）・読みもの（#122）・1年の実施記録（#110）の「そろえる物：」の1行と同じ形（docs/shikumi.md の「読みもの」「そろえる物」）。/kihon/setsubi/ は「事務所衛生基準規則 トイレ」などで出ている（claude/search-data-anzen.md の 11/6 の回：5表示・51.8位）
