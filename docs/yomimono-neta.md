@@ -85,7 +85,7 @@ export default {
 - [x] 50人未満の職場の委員会の進め方（PR #138・2026-11-29）
 - [x] 指差呼称とタッチ・アンド・コールは何のため？ 2つのねらいのちがい（PR #150・2026-12-02）
 - [x] ヒヤリハットが出てこないときに見直すこと（PR #158・2026-12-09）
-- [ ] 2027年4月から変わる職場の決まり まとめ — 健診の項目（血清クレアチニン）・個人事業者等の安全衛生・ラベルとSDSの対象（次亜塩素酸ナトリウムなど）を1本で／出典 サイトのデータ src/data/hourei.mjs（kenshin-2027・kojin-sochi・kagaku-2027 の出典）・ https://jsite.mhlw.go.jp/okayama-roudoukyoku/newpage_02132.html ／つなぐ先 /hourei/ 。2028年4月のラベル・SDSの追加は別の回なので、混ぜない
+- [x] 2027年4月から変わる職場の決まり まとめ（PR #・2026-12-13）
 - [ ] カスハラ対策の義務化 お店と飲食店がすること — 2026年10月1日から全事業主の義務になった措置を、小さな店の形で／出典 https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyoukintou/seisaku06/index.html ・ https://www.mhlw.go.jp/content/11900000/001699976.pdf ／つなぐ先 /hourei/kasuhara/ ・ /anzen/theme/harassment/
 - [ ] 50人未満のストレスチェック義務化への準備 — 2028年4月1日からの義務に、今からできる準備（外部への委託・規程・面接指導の医師）／出典 https://www.mhlw.go.jp/stf/newpage_70761.html ・ https://www.mhlw.go.jp/content/11303000/001646587.pdf ／つなぐ先 /hourei/stress-check/
 - [ ] ビルクリーニング技能士と清掃作業監督者のちがい — 技能検定と講習、建築物清掃業の登録で要る人／出典 https://www.j-bma.or.jp/qualification-training/building-cleaning ・ https://www.j-bma.or.jp/qualification-training/kantoku ・ https://www.tmiph.metro.tokyo.lg.jp/files/k_kenchiku/touroku/shinsei/seisou/1-seisou-tourokukijun.pdf ／つなぐ先 /shikaku/koushin/kantoku/ ／経験：運営者は1級ビルクリーニング技能士と清掃作業監督者の両方を持っている。技能士は実技の試験がある。現場で役立つのは技能士だと感じている
