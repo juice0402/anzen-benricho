@@ -6,6 +6,7 @@ import { SHIKAKU, SHIKAKU_CHECKED, KOUSHIN_PAGES, NITTEI_CHECKED } from '../src/
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { YOMIMONO } from '../src/data/yomimono/index.mjs';
 import { KAU_READY } from '../src/data/kau.mjs';
+import { perHost } from './host-pool.mjs';
 
 const list = new Map();
 const add = (s, where) => list.set(s.u, list.get(s.u) || { ...s, where });
@@ -39,11 +40,13 @@ const open = async (u) => {
   }
 };
 
+// 同じホストは今までどおり1つずつ順番に（間隔は変えない）、ちがうホストどうしは同時に4つまで（#169）
+const srcs = [...list.values()];
+const whys = await perHost(srcs, (s) => s.u, (s) => open(s.u), 4);
 const bad = [];
-for (const s of list.values()) {
-  const why = await open(s.u);
-  if (why) bad.push(`- [${s.t}](${s.u})（${s.where}）：${why}`);
-}
+srcs.forEach((s, i) => {
+  if (whys[i]) bad.push(`- [${s.t}](${s.u})（${s.where}）：${whys[i]}`);
+});
 const days = (iso) => Math.floor((Date.now() - Date.parse(iso + 'T00:00:00+09:00')) / 86400000);
 const old = [
   ...THEMES.map((t) => [t.title, t.checked]),
