@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SZ_KEY, SZ_MAX, szPut, szDel, szFull } from '../src/client/senzai.mjs';
+import { SZ_KEY, SZ_MAX, szPut, szDel, szFull, szPairs } from '../src/client/senzai.mjs';
 import kihonPages from '../src/pages/kihon.mjs';
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { tool } from '../src/pages/kihon-tools.mjs';
@@ -83,4 +83,64 @@ test('ページ：判定の下に表の欄（呼び名 maxlength 20・種類は 
 
 test('プライバシーポリシーの STORED に洗剤の表がある', () => {
   assert.match(read('src/pages/info.mjs'), /const STORED = \[[^\n]*洗剤の表に残した呼び名と種類/);
+});
+
+// まぜると危ない組み合わせ（#163）
+const rules = p.toolData.rules;
+const rule = (f) => rules.find(f).text;
+const danger = rule((r) => r.pair);
+const mk = (...a) => a.reduce((s, [n, t]) => szPut(s, { n, t }, keys), []);
+
+test('組み合わせ：塩素系と酸性タイプ／クエン酸・酢／酸素系漂白剤（液体）は危ないの行に出る（文は rules の text のまま）', () => {
+  for (const t of ['san', 'kuen', 'sanso']) {
+    assert.deepEqual(szPairs(mk(['カビ取り', 'enso'], ['相手', t]), rules), [`カビ取りと相手：${danger}`]);
+    assert.deepEqual(szPairs(mk(['相手', t], ['カビ取り', 'enso']), rules), [`相手とカビ取り：${danger}`], '残した順');
+  }
+});
+
+test('組み合わせ：塩素系が1つだけ・危ない相手がないときは出ず、最後の rule の text を1行', () => {
+  const last = rules[rules.length - 1].text;
+  assert.deepEqual(szPairs(mk(['漂白剤', 'enso'], ['床', 'alkali'], ['手洗い', 'chusei']), rules), [last]);
+  assert.deepEqual(szPairs(mk(['酸', 'san'], ['クエン酸', 'kuen']), rules), [last]);
+  assert.deepEqual(szPairs(mk(['漂白剤A', 'enso'], ['漂白剤B', 'enso']), rules), [last], '同じ種類どうし（same）は出さない');
+  assert.ok(!szPairs(mk(['漂白剤A', 'enso'], ['漂白剤B', 'enso']), rules).includes(rule((r) => r.same)));
+});
+
+test('組み合わせ：0件・1件は何も出さない', () => {
+  assert.deepEqual(szPairs([], rules), []);
+  assert.deepEqual(szPairs(mk(['漂白剤', 'enso']), rules), []);
+});
+
+test('組み合わせ：わからない物は any の rule の text を1行（呼び名を並べる）', () => {
+  const any = rule((r) => r.any);
+  assert.deepEqual(szPairs(mk(['青い容器', 'other'], ['床', 'alkali'], ['白い容器', 'other']), rules), [`青い容器・白い容器：${any}`]);
+  assert.deepEqual(szPairs(mk(['漂白剤', 'enso'], ['謎', 'other'], ['酸', 'san']), rules), [`漂白剤と酸：${danger}`, `謎：${any}`]);
+});
+
+test('組み合わせ：同じ2つを2回出さない・行が多くても省かない', () => {
+  const s = mk(['A', 'enso'], ['B', 'san'], ['C', 'kuen'], ['D', 'enso']);
+  const r = szPairs(s, rules);
+  assert.deepEqual(r, ['AとB', 'AとC', 'BとD', 'CとD'].map((x) => `${x}：${danger}`));
+  assert.equal(new Set(r).size, r.length);
+  assert.deepEqual(szPairs(mk(['同じ', 'enso'], ['酸', 'san'], ['同じ', 'enso']), rules), [`同じと酸：${danger}`], '同じ呼び名の2つは前後が逆でも1回');
+  let big = [];
+  for (let i = 0; i < 15; i++) big = szPut(big, { n: `塩${i}`, t: 'enso' }, keys);
+  for (let i = 0; i < 15; i++) big = szPut(big, { n: `酸${i}`, t: 'san' }, keys);
+  assert.equal(szPairs(big, rules).length, 225);
+});
+
+test('組み合わせ：rules にない文を作らない（どの行も rules の text で終わる）', () => {
+  const texts = rules.map((r) => r.text);
+  const s = mk(['A', 'enso'], ['B', 'other'], ['C', 'sanso'], ['D', 'chusei']);
+  for (const l of szPairs(s, rules)) assert.ok(texts.some((t) => l === t || l.endsWith('：' + t)), l);
+});
+
+test('組み合わせの画面：表の下の sz-out に textContent で入れる（判定の kt-out より後ろ）', () => {
+  const html = tool(p);
+  assert.match(html, /<div class="kt-out sz-out" aria-live="polite" hidden><\/div>/);
+  assert.ok(html.indexOf('class="kt-out"') < html.indexOf('sz-out'), '判定の kt-out が先');
+  assert.ok(html.indexOf('sz-body') < html.indexOf('sz-out'), '表の下');
+  const js = read('src/client/senzai.js');
+  assert.match(js, /szPairs\(store, td\.rules\)/);
+  assert.match(js, /w\.textContent = s/);
 });
