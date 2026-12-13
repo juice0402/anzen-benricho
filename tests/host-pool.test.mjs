@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { perHost, hostOf } from '../scripts/host-pool.mjs';
+import { perHost, hostOf, downHosts } from '../scripts/host-pool.mjs';
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -39,4 +39,17 @@ test('同じホストは1つずつ・ちがうホストは同時に4つまで・
 test('件数が少ないときと空のとき', async () => {
   assert.deepEqual(await perHost([], (u) => u, async () => 1), []);
   assert.deepEqual(await perHost(['https://a.example/'], (u) => u, async () => 'x'), ['x']);
+});
+
+test('続けて3回つながらないホストはあきらめる・間に成功があれば数えなおす', () => {
+  const d = downHosts(3);
+  d.note('a', true);
+  d.note('a', true);
+  d.note('a', false);
+  d.note('a', true);
+  d.note('a', true);
+  assert.equal(d.isDown('a'), false);
+  d.note('a', true);
+  assert.equal(d.isDown('a'), true);
+  assert.equal(d.isDown('b'), false);
 });

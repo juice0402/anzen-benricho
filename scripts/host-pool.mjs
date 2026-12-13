@@ -25,3 +25,12 @@ export async function perHost(items, urlOf, work, max = 4) {
   await Promise.all(Array.from({ length: Math.min(max, queue.length) }, lane));
   return out;
 }
+
+// 同じホストが続けて n 回つながらなかったら、そのホストの残りは読まない（止まっているホストを何度も待たない・#169）
+export function downHosts(n = 3) {
+  const miss = new Map();
+  return {
+    isDown: (h) => (miss.get(h) || 0) >= n,
+    note: (h, failed) => miss.set(h, failed ? (miss.get(h) || 0) + 1 : 0),
+  };
+}

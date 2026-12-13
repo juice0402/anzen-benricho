@@ -6,7 +6,7 @@ import { SHIKAKU, SHIKAKU_CHECKED, KOUSHIN_PAGES, NITTEI_CHECKED } from '../src/
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { YOMIMONO } from '../src/data/yomimono/index.mjs';
 import { KAU_READY } from '../src/data/kau.mjs';
-import { perHost, hostOf } from './host-pool.mjs';
+import { perHost, hostOf, downHosts } from './host-pool.mjs';
 
 const list = new Map();
 const add = (s, where) => list.set(s.u, list.get(s.u) || { ...s, where });
@@ -53,13 +53,23 @@ const beat = setInterval(() => {
   console.error(`[${sec(now - t0)}] ${done}/${srcs.length} 件 読んでいる：${slow}`);
 }, 60000);
 const hostTime = new Map();
+// ホストが止まっているとき（続けて3回つながらない）は残りを読まずに同じ「つながらない」にする（1件26秒×数十件で時間切れになったため）
+const down = downHosts(3);
+const lastMiss = new Map();
 const whys = await perHost(srcs, (s) => s.u, async (s) => {
+  const h = hostOf(s.u);
+  if (down.isDown(h)) {
+    done++;
+    return `${lastMiss.get(h)}・このホストは続けてつながらないので読まなかった`;
+  }
   const t = Date.now();
   going.set(s.u, t);
   const why = await open(s.u);
   going.delete(s.u);
   done++;
-  const h = hostOf(s.u);
+  const miss = why.startsWith('つながらない');
+  down.note(h, miss);
+  if (miss) lastMiss.set(h, why);
   hostTime.set(h, (hostTime.get(h) || 0) + Date.now() - t);
   if (Date.now() - t > 10000) console.error(`おそい ${sec(Date.now() - t)} ${s.u} ${why || 'ok'}`);
   return why;
