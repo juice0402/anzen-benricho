@@ -54,5 +54,6 @@ export const PHOTO = {
   'ym-iinkai-50nin-miman': '休憩室の丸いテーブルに置いた、配る資料の束とファイル',
   'ym-yubisashi-touch-call': '工場の操作盤に並んだ、緑と赤の押しボタンと計器',
   'ym-hiyari-atsumaranai': '事務所の壁に掛けた、白紙の用紙をはさんだクリップボードとペン',
+  'ym-kaisei-2027-04': '事務所の机に並べた、白い封筒と白いボトル',
 };
 export const photoBase = (k) => `/img/photo/${k}`;
