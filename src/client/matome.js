@@ -1,4 +1,4 @@
-// 法人パックの月のページ（#82）：会社名を紙に入れる（送らない・残さない）・業種をえらぶ（業種だけ、ほかのページと同じく端末に覚える）・印刷
+// 月の紙をまとめて印刷するページ：会社名を紙に入れる（送らない・残さない）・業種をえらぶ（業種だけ、ほかのページと同じく端末に覚える）・印刷
 (function () {
   var co = document.getElementById('pk-co');
   var spots = document.querySelectorAll('[data-co]');
@@ -24,8 +24,6 @@
   var saved = null;
   try { saved = localStorage.getItem('gyoshu'); } catch (e) {}
   if (saved) pick(saved);
-  var mail = document.querySelector('.pk-mail a');
-  if (mail) mail.href = 'mailto:?subject=' + encodeURIComponent(document.title) + '&body=' + encodeURIComponent(location.href);
   var pb = document.querySelector('.print-btn');
   if (pb) pb.addEventListener('click', function () { window.print(); });
 })();

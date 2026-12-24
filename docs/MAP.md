@@ -7,7 +7,7 @@
 - 公開は `.github/workflows/deploy.yml`（Cloudflare Pages へ Direct Upload。PR → プレビュー／main → 本番、毎月1日・15日と毎日の作り直し）。ほかの workflow：`check-sources.yml`（出典の点検）・`mihari.yml`（見張り）・`merge-ok.yml`（マージの印）・`poster-import.yml`（Canva の PDF と絵の取りこみ）
 
 ## 自動で作るもの（読まない・手で直さない）
-- `dist/`（ビルド。sitemap.xml・`/calendar.ics`・`/yomimono/feed.xml`・`_routes.json` もここ）
+- `dist/`（ビルド。sitemap.xml・`/calendar.ics`・`/yomimono/feed.xml` もここ）
 - `data/rakuten/`（楽天の商品。ビルドの前に `scripts/fetch-rakuten.mjs` が取る。.gitignore・コミットしない）
 - `art/poster/*/_sheet.png`、`public/img/`・`public/poster/` の絵と PDF（中身は読まない）
 
@@ -22,20 +22,19 @@
 | `koyomi.mjs` | 月のページの暦と `/calendar.ics` |
 | `qr.mjs` | 紙の QR（SVG） |
 | `rakuten.mjs` | 楽天の商品のえらび方・値段の幅・クレジット |
-| `pack-check.mjs`・`pack-line.mjs` | 法人パックの支払いの確かめ・パックへの1行 |
-| `pages/*.mjs` | ページ：`home` トップ、`gyoshu` 業種の入口、`theme` テーマの入口と業種のページ、`months` 月の一覧・◯月号・問題集、`kihon` 知識のページと目次、`kihon-tools` 計算の道具、`hourei` 法改正、`shikaku` 資格の更新、`soroeru` そろえる物、`yomimono` 読みもの、`kiroku` 1年の実施記録、`pack` 法人パック、`info` about・プライバシー・免責・404 |
-| `client/*.js`・`*.mjs` | ブラウザ用：`gyoshu` 印刷・コピー・業種を覚える、`remember` 覚えた業種、`hourei` うちの職場の印、`hourei-todo` 法改正のページの「職場ですること」のチェック、`koushin`・`ics`・`daicho` 資格の期限・.ics・台帳、`dai-near` トップの「資格の期限が近い人」、`kihon` 判定・道具・印刷、`sokutei` 測る記録帳、`hiyari` ヒヤリハットの帳、`senzai` うちの洗剤の表とまぜると危ない組み合わせ（まぜない判定の下）、`quiz`・`quiz-shu` 今月の1問と問題集、`rec` 今年度の記録、`pack`・`pack-sale` 法人パック |
-| `styles/` | `base.css` 骨組みと紙、`site.css` 色と飾り（写真ふう）、`print.css` A4 1枚、`pack.css` 法人パック |
+| `matome-line.mjs` | 月の紙をまとめて印刷するページの URL と、そこへの1行 |
+| `pages/*.mjs` | ページ：`home` トップ、`gyoshu` 業種の入口、`theme` テーマの入口と業種のページ、`months` 月の一覧・◯月号・問題集、`kihon` 知識のページと目次、`kihon-tools` 計算の道具、`hourei` 法改正、`shikaku` 資格の更新、`soroeru` そろえる物、`yomimono` 読みもの、`kiroku` 1年の実施記録、`matome` 月の紙をまとめて印刷（`/anzen/<月>/insatsu/`）、`info` about・プライバシー・免責・404 |
+| `client/*.js`・`*.mjs` | ブラウザ用：`gyoshu` 印刷・コピー・業種を覚える、`remember` 覚えた業種、`hourei` うちの職場の印、`hourei-todo` 法改正のページの「職場ですること」のチェック、`koushin`・`ics`・`daicho` 資格の期限・.ics・台帳、`dai-near` トップの「資格の期限が近い人」、`kihon` 判定・道具・印刷、`sokutei` 測る記録帳、`hiyari` ヒヤリハットの帳、`senzai` うちの洗剤の表とまぜると危ない組み合わせ（まぜない判定の下）、`quiz`・`quiz-shu` 今月の1問と問題集、`rec` 今年度の記録、`matome` 月の紙をまとめて印刷 |
+| `styles/` | `base.css` 骨組みと紙、`site.css` 色と飾り（写真ふう）、`print.css` A4 1枚、`matome.css` 月の紙をまとめて印刷 |
 
 ## データ（src/data）
 - テーマ：1テーマ1ファイル（`oosouji`・`koutsu`・`tentou`・`necchu` など。業種ごとの掲示・朝礼・やること・出典・多いけが）。一覧と月は `themes.mjs` の `ALL_THEMES`
-- `gyoshu.mjs` 業種、`hourei.mjs` 法改正、`shikaku.mjs` 資格、`kau.mjs` そろえる物、`photos.mjs` 写真、`koyomi.mjs` 全国の運動の期間、`kanren.mjs` あわせて見る、`nayami.mjs` トップの「こんなときは」、`pack.mjs` 法人パック
+- `gyoshu.mjs` 業種、`hourei.mjs` 法改正、`shikaku.mjs` 資格、`kau.mjs` そろえる物、`photos.mjs` 写真、`koyomi.mjs` 全国の運動の期間、`kanren.mjs` あわせて見る、`nayami.mjs` トップの「こんなときは」
 - `kihon/*.mjs` 知識のページ（1ページ1ファイル。並びは `index.mjs`、`nenkan.mjs` の `YOTEI` はこれからの予定）
 - `yomimono/*.mjs` 読みもの（1本1ファイル。並びは `index.mjs` の `YOMIMONO`）
 
-## scripts・functions・public・tests
+## scripts・public・tests
 - `scripts/`：`build.mjs`・`verify-dist.mjs`・`fetch-rakuten.mjs`・`check-sources.mjs`（並べ方は `host-pool.mjs`：同じホストは順番・ちがうホストは同時に4つまで）・`indexnow.mjs`・`mihari.mjs`・`merge-ok.mjs`
-- `functions/pack/_middleware.js`：Pages Functions はこれだけ（`/pack/` の下）
 - `public/`：そのままコピー（アイコン・manifest・robots・IndexNow の鍵・`_headers`・写真・ポスター）
 - `tests/*.test.mjs`：`node --test`（`data` 3点セット、`kihon` 知識のページ、`yomimono`、`photos`、`faq` テーマの入口のよくある質問 など）
 - `art/poster/`：ポスターの絵を描く道具
