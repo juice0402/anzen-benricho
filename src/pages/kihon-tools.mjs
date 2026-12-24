@@ -27,6 +27,7 @@ ${num('kt-hr', 'この人の週の所定労働時間（時間）')}${num('kt-nr'
   }),
   // 洗剤を「まぜない」：2つの種類をえらぶと、まぜると危ないかが出る
   // うちの洗剤の表（#161）：判定の下に、呼び名と種類を端末の中だけに残す表（src/client/senzai.js。記録帳 sokutei と同じ部品と表）
+  // 表の下の sz-out（#163）：表の中のまぜると危ない組み合わせ。判定の kt-out と同じ字の形（kihon.js の .kt-out は判定のほうが先にあるので重ならない）
   mazenai: (d) => ({
     h: '2つの洗剤の種類をえらぶ',
     body: `<div class="kt-in">${pick('kt-a', d.input.a, d.types)}${pick('kt-b', d.input.b, d.types)}</div>`,
@@ -35,6 +36,7 @@ ${num('kt-hr', 'この人の週の所定労働時間（時間）')}${num('kt-nr'
 <button type="button" class="ks-cal-b sz-save">${esc(d.senzai.save)}</button>
 <p class="ks-hint sz-msg" aria-live="polite"></p>
 <div class="sk-wrap" hidden><table class="sk-t sz-t"><thead><tr><th>${esc(d.senzai.n)}</th><th>${esc(d.senzai.t)}</th><th></th></tr></thead><tbody class="sz-body"></tbody></table></div>
+<div class="kt-out sz-out" aria-live="polite" hidden></div>
 <p class="ks-hint sz-none">${esc(d.senzai.none)}</p>`,
   }),
   // 化学物質管理者・保護具着用管理責任者が要るか
