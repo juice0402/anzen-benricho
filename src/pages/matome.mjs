@@ -1,46 +1,19 @@
-// 安全衛生の法人パック（#82。くわしくは docs/pack.md）
-//   /pack/            売るページ：何が入っているか・見本・値段・買うボタン（Stripe の支払いリンクへ）
-//   /pack/<YYYY-MM>/  買った人だけ開く月のページ（functions/pack/_middleware.js が ?s= を Stripe に確かめる）。会社名・業種をえらんで A4 で印刷
+// 月の紙をまとめて印刷するページ /anzen/<月>/insatsu/（くわしくは docs/matome.md）
+//   会社名を入れて業種をえらび、掲示・朝礼の文・委員会の資料・議事録・実施記録表を A4 で印刷する。テーマのある月だけ
+//   noindex・サイトマップに入れない・広告なし。同じ文の並ぶページを検索に増やさないため
 // 中身はテーマのデータ（rules・talk・todo・memo・gidai・quiz）といまの紙の部品だけで組む。新しい事実の文は書かない
-// PACK.link も testLink も null のあいだは何も作らない。testLink だけのときは /pack/ を noindex・サイトマップに入れない・どこからもリンクしない
 import { page, esc, fudaLabel, script, pageCss } from '../layout.mjs';
 import { SITE } from '../site.mjs';
-import { PACK } from '../data/pack.mjs';
-import { packRef } from '../pack-check.mjs';
 import { GYOSHU } from '../data/gyoshu.mjs';
-import { ALL_THEMES, monthFor } from '../data/themes.mjs';
-import { todayJst } from '../data/hourei.mjs';
+import { ALL_THEMES } from '../data/themes.mjs';
+import { matomeDesc } from '../describe.mjs';
+import { matomePath } from '../matome-line.mjs';
 import { sheet } from './theme.mjs';
 import { titleHtml } from '../parts.mjs';
 
 const host = SITE.url.replace(/^https?:\/\//, '');
 const KANA = ['ア', 'イ', 'ウ'];
 const CO = '（会社名）';
-const ym = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
-const addMonths = (s, k) => {
-  const [y, m] = s.split('-').map(Number);
-  const n = y * 12 + (m - 1) + k;
-  return ym(Math.floor(n / 12), (n % 12) + 1);
-};
-const monthOf = (s) => Number(s.slice(5, 7));
-const yearOf = (s) => Number(s.slice(0, 4));
-const themesOf = (s) => ALL_THEMES.filter((t) => t.month === monthOf(s));
-
-// 売る号：トップの「今月」と同じ（15日からは翌月）。最初の号より前なら最初の号
-export const sellMonth = (iso = todayJst()) => {
-  const [y, mo] = iso.split('-').map(Number);
-  const m = monthFor(iso);
-  const yy = m < mo - 6 ? y + 1 : m > mo + 6 ? y - 1 : y;
-  const s = ym(yy, m);
-  return s < PACK.first ? PACK.first : s;
-};
-// 月のページを作る号：最初の号から、売る号の11か月先まで（前の号は買った人がずっと開ける）
-export const packMonths = (iso = todayJst()) => {
-  const out = [];
-  for (let s = PACK.first, last = addMonths(sellMonth(iso), 11); s <= last; s = addMonths(s, 1)) if (themesOf(s).length) out.push(s);
-  return out;
-};
-export const buyUrl = (link, s) => `${link}?client_reference_id=${packRef(s)}`;
 
 // 紙の下の出典の1行：テーマの掲示の出典（posterSrc）をまとめる
 const srcLine = (ts) => {
@@ -133,21 +106,11 @@ ${co}
 ${foot(ts)}
 </div></div>`;
 
-// 入っている紙（/pack/ の目次）
-const tocItems = (ts) => [
-  `掲示（${ts.map((t) => t.title).join('・')}。テーマごとに1枚）`,
-  `朝礼の文（${ts.length}話。話した日・話した人の欄つき）`,
-  '委員会の資料（数字・話すこと・担当者のやること・今月の1問）',
-  '議事録（議題に今月の話すこと）',
-  '実施記録表（掲示・朝礼・やることの実施した日と人）',
-];
-
 const PICK = () => `<div class="fuda pk-pick" role="group" aria-label="業種">${GYOSHU.map((g, i) => `<button type="button" class="fuda-b" data-g="${g.key}" aria-pressed="${i ? 'false' : 'true'}">${fudaLabel(g.label)}</button>`).join('')}</div>`;
 
-function monthPage(s) {
-  const ts = themesOf(s);
-  const m = monthOf(s);
-  const path = `/pack/${s}/`;
+function monthPage(m) {
+  const ts = ALL_THEMES.filter((t) => t.month === m);
+  const path = matomePath(m);
   const papers = [
     ...GYOSHU.map((g, i) => posters(ts, g, i)),
     ...GYOSHU.map((g, i) => talkSheets(ts, g, i, m)),
@@ -155,11 +118,9 @@ function monthPage(s) {
     gijiroku(ts),
     kiroku(ts, m),
   ].join('\n');
-  const body = `<header class="th-head"><h1 class="th-title pg-title"><small>${yearOf(s)}年${m}月号</small>安全衛生の法人パック</h1></header>
+  const body = `<header class="th-head"><h1 class="th-title pg-title"><small>${m}月号</small>まとめて印刷</h1></header>
 <section class="sec paper pk-ctl np" aria-labelledby="pc-h">
 <h2 class="sec-h" id="pc-h">印刷の前に</h2>
-<p class="pk-save">このページのリンクを保存してください（会社のパソコンでも開けます）</p>
-<p class="pk-mail"><a href="mailto:">リンクをメールで自分に送る</a></p>
 <label class="ks-date" for="pk-co">会社名（事業所名）<input id="pk-co" type="text" maxlength="24" autocomplete="off"></label>
 ${PICK()}
 <button class="btn print-btn" type="button">A4で印刷</button>
@@ -173,70 +134,20 @@ ${papers}
     path,
     noSitemap: true,
     html: page({
-      title: `安全衛生の法人パック ${yearOf(s)}年${m}月号｜${SITE.name}`,
-      description: `安全衛生の法人パック ${yearOf(s)}年${m}月号。掲示・朝礼の文・委員会の資料・議事録・実施記録表。`,
+      title: `${m}月の掲示・朝礼・委員会の資料をまとめて印刷｜${SITE.name}`,
+      description: matomeDesc(m, ts),
       path,
+      corner: 'anzen',
       body,
-      js: script('pack'),
+      js: script('matome'),
       noAds: true,
-      moreCss: pageCss('pack'),
+      moreCss: pageCss('matome'),
       noindex: true,
-      head: '<meta name="referrer" content="no-referrer">',
-      crumbs: [{ name: '法人パック', href: '/pack/' }, { name: `${yearOf(s)}年${m}月号` }],
+      crumbs: [{ name: '月ごとのテーマ', href: '/anzen/' }, { name: `${m}月号`, href: `/anzen/${m}/` }, { name: 'まとめて印刷' }],
     }),
   };
 }
 
-function salePage(s, link, live) {
-  const ts = themesOf(s);
-  const m = monthOf(s);
-  const path = '/pack/';
-  const g = GYOSHU[0];
-  const sample = sheet(ts[0], gOf(ts[0], g)).replace('<p class="s-kicker">', `${co}\n<p class="s-kicker">`);
-  const body = `<header class="th-head"><h1 class="th-title pg-title">安全衛生の法人パック ${m}月号</h1></header>
-<p class="pk-lead">その月の掲示・朝礼・委員会の資料・記録表を、会社名入りで A4 にまとめて印刷できます</p>
-<p class="pk-err" hidden>開けませんでした。リンクをもう一度確かめるか、${SITE.contact ? '<a href="/contact/">お問い合わせ</a>' : 'お問い合わせ'}から</p>
-<div class="pk-buyrow"><p class="pk-price">1か月分 ${PACK.price}円（税込）</p>
-<a class="btn pk-buy" href="${esc(buyUrl(link, s))}" rel="nofollow noopener">${m}月号を買う（${PACK.price}円）</a></div>
-<section class="sec paper" aria-labelledby="pt-h">
-<h2 class="sec-h" id="pt-h">入っている紙</h2>
-<ul class="krel pk-toc">${tocItems(ts).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-</section>
-<section class="sec" aria-labelledby="pm-h">
-<h2 class="sec-h" id="pm-h">見本</h2>
-<div class="pk-mihon" aria-label="1枚目の掲示の見本（上半分）">${sample}</div>
-</section>
-<section class="sec paper" aria-labelledby="pn-h">
-<h2 class="sec-h" id="pn-h">買う前に</h2>
-<div class="pk-doc">
-<p>お支払いはクレジットカードで、Stripe の支払いページで行います。</p>
-<p>払うとすぐ、その月のパックのページが開きます。そのページのリンクが、買った人の専用リンクです。保存しておくと、会社のパソコンでも開けます。</p>
-<p>サイトの掲示や朝礼の文は、いままでどおり無料で見られます。パックは会社名入りで、まとめて印刷でき、委員会の資料と記録表がつきます。</p>
-<p>インボイス（適格請求書）は発行していません。</p>
-<p><a href="/tokushoho/">特定商取引法に基づく表記</a></p>
-</div>
-</section>`;
-  const names = ts.map((t) => t.title).join('・');
-  return {
-    path,
-    noSitemap: !live,
-    html: page({
-      title: `安全衛生の法人パック ${m}月号｜掲示・朝礼・委員会の資料（A4）｜${SITE.name}`,
-      description: `安全衛生の法人パック${m}月号は、${names}の掲示${ts.length}枚と朝礼の文・委員会の資料・議事録・実施記録表を、会社名入りでA4にまとめて印刷できます。1か月分500円（税込）。`,
-      path,
-      body,
-      js: script('pack-sale'),
-      noAds: true,
-      moreCss: pageCss('pack'),
-      noindex: !live,
-      crumbs: [{ name: '法人パック' }],
-    }),
-  };
-}
-
-export default function packPages(iso = todayJst()) {
-  const live = Boolean(PACK.link);
-  const link = PACK.link || PACK.testLink;
-  if (!link) return [];
-  return [salePage(sellMonth(iso), link, live), ...packMonths(iso).map(monthPage)];
+export default function matomePages() {
+  return [...new Set(ALL_THEMES.map((t) => t.month))].sort((a, b) => a - b).map(monthPage);
 }
