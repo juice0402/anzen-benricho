@@ -6,6 +6,7 @@ import { SHIKAKU, SHIKAKU_CHECKED, KOUSHIN_PAGES, NITTEI_CHECKED } from '../src/
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { YOMIMONO } from '../src/data/yomimono/index.mjs';
 import { KAU_READY } from '../src/data/kau.mjs';
+import { perHost, hostOf, downHosts } from './host-pool.mjs';
 
 const list = new Map();
 const add = (s, where) => list.set(s.u, list.get(s.u) || { ...s, where });
@@ -39,11 +40,46 @@ const open = async (u) => {
   }
 };
 
-const bad = [];
-for (const s of list.values()) {
+// 同じホストは今までどおり1つずつ順番に（間隔は変えない）、ちがうホストどうしは同時に4つまで（#169）
+const srcs = [...list.values()];
+// 進み具合はログ（標準エラー）にだけ出す。報告（標準出力）は変えない
+const t0 = Date.now();
+const sec = (ms) => `${Math.round(ms / 1000)}秒`;
+const going = new Map();
+let done = 0;
+const beat = setInterval(() => {
+  const now = Date.now();
+  const slow = [...going].map(([u, t]) => `${u}（${sec(now - t)}）`).join(' ');
+  console.error(`[${sec(now - t0)}] ${done}/${srcs.length} 件 読んでいる：${slow}`);
+}, 60000);
+const hostTime = new Map();
+// ホストが止まっているとき（続けて3回つながらない）は残りを読まずに同じ「つながらない」にする（1件26秒×数十件で時間切れになったため）
+const down = downHosts(3);
+const lastMiss = new Map();
+const whys = await perHost(srcs, (s) => s.u, async (s) => {
+  const h = hostOf(s.u);
+  if (down.isDown(h)) {
+    done++;
+    return `${lastMiss.get(h)}・このホストは続けてつながらないので読まなかった`;
+  }
+  const t = Date.now();
+  going.set(s.u, t);
   const why = await open(s.u);
-  if (why) bad.push(`- [${s.t}](${s.u})（${s.where}）：${why}`);
-}
+  going.delete(s.u);
+  done++;
+  const miss = why.startsWith('つながらない');
+  down.note(h, miss);
+  if (miss) lastMiss.set(h, why);
+  hostTime.set(h, (hostTime.get(h) || 0) + Date.now() - t);
+  if (Date.now() - t > 10000) console.error(`おそい ${sec(Date.now() - t)} ${s.u} ${why || 'ok'}`);
+  return why;
+}, 4);
+clearInterval(beat);
+console.error(`全部で ${sec(Date.now() - t0)}。時間のかかったホスト：` + [...hostTime].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, ms]) => `${h} ${sec(ms)}`).join('・'));
+const bad = [];
+srcs.forEach((s, i) => {
+  if (whys[i]) bad.push(`- [${s.t}](${s.u})（${s.where}）：${whys[i]}`);
+});
 const days = (iso) => Math.floor((Date.now() - Date.parse(iso + 'T00:00:00+09:00')) / 86400000);
 const old = [
   ...THEMES.map((t) => [t.title, t.checked]),
