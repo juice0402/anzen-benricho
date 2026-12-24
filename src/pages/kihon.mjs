@@ -11,6 +11,7 @@ import { ALL_THEMES } from '../data/themes.mjs';
 import { YOTEI } from '../data/kihon/nenkan.mjs';
 import { tool } from './kihon-tools.mjs';
 import { qrSvg } from '../qr.mjs';
+import { KAU_READY, kauPath } from '../data/kau.mjs';
 
 const whenAttr = (w) => (w ? `${w.g ? ` data-g="${w.g.join(' ')}"` : ''}${w.n ? ` data-n="${w.n.join(' ')}"` : ''}` : '');
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -284,9 +285,15 @@ const douguBlock = (p) =>
 
 const faqBlock = (p) => faqSec(p.faq, 'kf-h');
 
+// そろえる物へ1行（#166）。データの kau の物のページがあるときだけ。文字のリンクだけ（理由の1行・「広告」は付けない）
+const kauLineKihon = (p) => {
+  const k = p.kau && KAU_READY.find((x) => x.key === p.kau);
+  return k ? `<li><a href="${kauPath(k.key)}">そろえる物：${esc(k.t)}</a></li>` : '';
+};
+
 // 最後にこのページをつないだ読みもの（#98）
 const relatedBlock = (p) => {
-  const li = (p.related || []).map((r) => `<li><a href="${esc(r.href)}">${esc(r.t)}</a></li>`).join('') + yomiBackLi(p.path);
+  const li = (p.related || []).map((r) => `<li><a href="${esc(r.href)}">${esc(r.t)}</a></li>`).join('') + kauLineKihon(p) + yomiBackLi(p.path);
   return li
     ? `<section class="sec paper np" aria-labelledby="kr-h">
 <h2 class="sec-h" id="kr-h">あわせて見る</h2>

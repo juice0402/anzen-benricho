@@ -215,3 +215,32 @@ test('読みもの：つないだテーマのそろえる物へ1行（文字の�
   if (YOMIMONO.some((y) => y.slug === 'kashitsuki-teire')) assert.equal(of('kashitsuki-teire'), null);
   if (YOMIMONO.some((y) => y.slug === 'fuyu-neta')) assert.equal(of('fuyu-neta'), null);
 });
+
+test('知識のページ：データの kau の物へ「あわせて見る」に1行（setsubi の照度計だけ。#166）', async () => {
+  const { existsSync, readFileSync } = await import('node:fs');
+  const { KIHON } = await import('../src/data/kihon/index.mjs');
+  const { default: kihonPages } = await import('../src/pages/kihon.mjs');
+  const built = new Map(kihonPages().map((p) => [p.path, p.html]));
+  const DIST = new URL('../dist', import.meta.url).pathname;
+  const sources = [['src', built]];
+  if (existsSync(`${DIST}/index.html`)) sources.push(['dist', new Map(KIHON.map((p) => [p.path, readFileSync(`${DIST}${p.path}index.html`, 'utf8')]))]);
+  // kau があるのは setsubi だけ・key は中身のある物
+  assert.deepEqual(KIHON.filter((p) => p.kau).map((p) => [p.slug, p.kau]), [['setsubi', 'shodo']]);
+  for (const p of KIHON.filter((x) => x.kau)) assert.ok(KAU_READY.some((k) => k.key === p.kau), `${p.path}：kau ${p.kau} が KAU_READY にない`);
+  for (const [where, pages] of sources) {
+    for (const p of KIHON) {
+      const html = pages.get(p.path);
+      assert.ok(html, `${where}: ${p.path} がない`);
+      if (p.kau) {
+        const k = KAU[p.kau];
+        const sec = html.match(/<section class="sec paper np" aria-labelledby="kr-h">[\s\S]*?<\/section>/)?.[0] ?? '';
+        assert.ok(sec.includes(`<li><a href="/soroeru/${p.kau}/">そろえる物：${k.t}</a></li>`), `${where}: ${p.path} の「あわせて見る」にそろえる物の1行がない`);
+        assert.equal((html.match(new RegExp(`href="/soroeru/${p.kau}/"`, 'g')) || []).length, 1, `${where}: ${p.path}：そろえる物のリンクは1つだけ`);
+        assert.ok(!sec.includes('ym-d') && !sec.includes('広告'), `${where}: ${p.path}：理由の行・「広告」は付けない`);
+      } else {
+        assert.ok(!html.includes('そろえる物：'), `${where}: ${p.path}：kau がないのに「そろえる物：」の行がある`);
+      }
+      noShop(html, `${where}: ${p.path}`);
+    }
+  }
+});
