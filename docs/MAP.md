@@ -4,6 +4,7 @@
 
 ## ビルド・テスト・公開
 - `npm run check`：テスト（`node --test tests/**/*.test.mjs`）→ ビルド（`scripts/build.mjs` が `dist/` を作る）→ 全ページ点検（`scripts/verify-dist.mjs`：noindex・title・description の長さと重なり・h1・タグ・id・リンク切れ・外部読み込み・絵文字・使わない言葉）
+- `node scripts/honbun.mjs dist`：地の文の字数と型の割合を数える（AdSense の直しの前に手で動かす。結果は `docs/adsense-ichiran.md`。check には入れない）
 - 公開は `.github/workflows/deploy.yml`（Cloudflare Pages へ Direct Upload。PR → プレビュー／main → 本番、毎月1日・15日と毎日の作り直し）。ほかの workflow：`check-sources.yml`（出典の点検）・`mihari.yml`（見張り）・`merge-ok.yml`（マージの印）・`poster-import.yml`（Canva の PDF と絵の取りこみ）
 
 ## 自動で作るもの（読まない・手で直さない）
@@ -34,7 +35,7 @@
 - `yomimono/*.mjs` 読みもの（1本1ファイル。並びは `index.mjs` の `YOMIMONO`）
 
 ## scripts・functions・public・tests
-- `scripts/`：`build.mjs`・`verify-dist.mjs`・`fetch-rakuten.mjs`・`check-sources.mjs`（並べ方は `host-pool.mjs`：同じホストは順番・ちがうホストは同時に4つまで）・`indexnow.mjs`・`mihari.mjs`・`merge-ok.mjs`・`honbun.mjs`（手で動かす：地の文の字数と型の割合を数える。結果は `docs/adsense-ichiran.md`。check には入れない）
+- `scripts/`：`build.mjs`・`verify-dist.mjs`・`fetch-rakuten.mjs`・`check-sources.mjs`（並べ方は `host-pool.mjs`：同じホストは順番・ちがうホストは同時に4つまで）・`indexnow.mjs`・`mihari.mjs`・`merge-ok.mjs`
 - `functions/pack/_middleware.js`：Pages Functions はこれだけ（`/pack/` の下）
 - `public/`：そのままコピー（アイコン・manifest・robots・IndexNow の鍵・`_headers`・写真・ポスター）
 - `tests/*.test.mjs`：`node --test`（`data` 3点セット、`kihon` 知識のページ、`yomimono`、`photos`、`faq` テーマの入口のよくある質問 など）
