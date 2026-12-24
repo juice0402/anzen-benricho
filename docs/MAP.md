@@ -34,7 +34,7 @@
 - `yomimono/*.mjs` 読みもの（1本1ファイル。並びは `index.mjs` の `YOMIMONO`）
 
 ## scripts・functions・public・tests
-- `scripts/`：`build.mjs`・`verify-dist.mjs`・`fetch-rakuten.mjs`・`check-sources.mjs`（並べ方は `host-pool.mjs`：同じホストは順番・ちがうホストは同時に4つまで）・`indexnow.mjs`・`mihari.mjs`・`merge-ok.mjs`
+- `scripts/`：`build.mjs`・`verify-dist.mjs`・`fetch-rakuten.mjs`・`check-sources.mjs`（並べ方は `host-pool.mjs`：同じホストは順番・ちがうホストは同時に4つまで）・`indexnow.mjs`・`mihari.mjs`・`merge-ok.mjs`・`honbun.mjs`（手で動かす：地の文の字数と型の割合を数える。結果は `docs/adsense-ichiran.md`。check には入れない）
 - `functions/pack/_middleware.js`：Pages Functions はこれだけ（`/pack/` の下）
 - `public/`：そのままコピー（アイコン・manifest・robots・IndexNow の鍵・`_headers`・写真・ポスター）
 - `tests/*.test.mjs`：`node --test`（`data` 3点セット、`kihon` 知識のページ、`yomimono`、`photos`、`faq` テーマの入口のよくある質問 など）
