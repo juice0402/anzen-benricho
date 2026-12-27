@@ -86,7 +86,7 @@ export default {
 - [x] 指差呼称とタッチ・アンド・コールは何のため？ 2つのねらいのちがい（PR #150・2026-12-02）
 - [x] ヒヤリハットが出てこないときに見直すこと（PR #158・2026-12-09）
 - [x] 2027年4月から変わる職場の決まり まとめ（PR #168・2026-12-13）
-- [x] カスハラ対策の義務化 お店と飲食店がすること（PR #◯・2026-12-27）
+- [x] カスハラ対策の義務化 お店と飲食店がすること（PR #175・2026-12-27）
 - [ ] 50人未満のストレスチェック義務化への準備 — 2028年4月1日からの義務に、今からできる準備（外部への委託・規程・面接指導の医師）／出典 https://www.mhlw.go.jp/stf/newpage_70761.html ・ https://www.mhlw.go.jp/content/11303000/001646587.pdf ／つなぐ先 /hourei/stress-check/
 - [ ] ビルクリーニング技能士と清掃作業監督者のちがい — 技能検定と講習、建築物清掃業の登録で要る人／出典 https://www.j-bma.or.jp/qualification-training/building-cleaning ・ https://www.j-bma.or.jp/qualification-training/kantoku ・ https://www.tmiph.metro.tokyo.lg.jp/files/k_kenchiku/touroku/shinsei/seisou/1-seisou-tourokukijun.pdf ／つなぐ先 /shikaku/koushin/kantoku/ ／経験：運営者は1級ビルクリーニング技能士と清掃作業監督者の両方を持っている。技能士は実技の試験がある。現場で役立つのは技能士だと感じている
 - [ ] 病院清掃の感染対策（標準予防策と清掃の順番）— 病院の清掃で守ること／出典 https://www.mhlw.go.jp/content/10800000/000845013.pdf ・ https://www.j-bma.or.jp/qualification-training/hospital-cleaning ／つなぐ先 /shikaku/koushin/byouin/ ・ /anzen/theme/kansen/seisou/ ／経験：運営者（病院清掃受託責任者・感染対策アドバイザー）がいちばん気をつけているのは、きれいな所から汚れた所へ順に清掃すること。順番を書いた公的な資料は見つかっていないので、運営者の経験として voice に書く
