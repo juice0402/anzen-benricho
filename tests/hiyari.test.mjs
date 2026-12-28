@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HY_KEY, HY_MAX, HY_PAPER, hyPut, hyDel, hyFull, hyMonth, hyMonths, hyOfMonth, hyCount, hyLines, hyRowH, hyPaper } from '../src/client/hiyari.mjs';
+import { HY_KEY, HY_MAX, HY_PAPER, hyPut, hyDel, hyFull, hyMonth, hyMonths, hyOfMonth, hyCount, hyFyCount, hyLines, hyRowH, hyPaper } from '../src/client/hiyari.mjs';
 import kihonPages from '../src/pages/kihon.mjs';
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { tool } from '../src/pages/kihon-tools.mjs';
@@ -193,4 +193,40 @@ test('紙：日付・場所・何が起きそうだったか・事故の型・�
   const js = read('src/client/hiyari.js');
   assert.match(js, /\[Number\(x\.d\.slice\(5, 7\)\) \+ '\/' \+ Number\(x\.d\.slice\(8, 10\)\), x\.p, x\.w, x\.t, x\.c\]/);
   assert.match(js, /c\.textContent = t\[j\] \|\| ''/);
+});
+
+// #176：1年の実施記録の表の「ヒヤリハット」の欄。表の年度のその月の件数（4〜12月は年度の年、1〜3月は次の年）
+test('年度の月の件数：2026年度の4月は 2026-04、1月は 2027-01、3月は 2027-03。ほかの年度は数えない', () => {
+  const l = [
+    { id: 1, d: '2026-04-10', w: 'a' }, { id: 2, d: '2027-01-05', w: 'b' }, { id: 3, d: '2027-03-31', w: 'c' },
+    { id: 4, d: '2026-11-02', w: 'd' }, { id: 5, d: '2026-11-30', w: 'e' }, { id: 6, d: '2025-11-15', w: 'f' },
+    { id: 7, d: '2026-01-20', w: 'g' }, { id: 8, d: '2027-04-01', w: 'h' },
+  ];
+  assert.equal(hyFyCount(l, 2026, 4), 1);
+  assert.equal(hyFyCount(l, 2026, 1), 1);
+  assert.equal(hyFyCount(l, 2026, 3), 1);
+  assert.equal(hyFyCount(l, 2026, 11), 2);
+  assert.equal(hyFyCount(l, 2025, 11), 1);
+  assert.equal(hyFyCount(l, 2025, 1), 1);
+  assert.equal(hyFyCount(l, 2026, 5), 0);
+  assert.equal(hyFyCount([], 2026, 11), 0);
+});
+
+test('1年の実施記録のページは帳を読むだけ：hiyari.mjs を rec の前に入れ、0件は空欄・保存しない', async () => {
+  const { default: kirokuPage } = await import('../src/pages/kiroku.mjs');
+  const { ALL_THEMES } = await import('../src/data/themes.mjs');
+  const html = kirokuPage(ALL_THEMES).html;
+  assert.ok(html.includes('function hyFyCount('), 'hiyari.mjs を export を外して入れる');
+  assert.ok(html.indexOf('function hyFyCount(') < html.indexOf("querySelector('.kr-t')"), 'rec.js より前');
+  assert.ok(html.includes('ヒヤリハットは帳に残した件数'), '紙の下の注記');
+  const rec = read('src/client/rec.js');
+  assert.match(rec, /typeof hyLoad === 'function'/);
+  assert.match(rec, /if \(hn\) tds\[5\]\.textContent = hn \+ '件'/);
+  assert.ok(!/hySave/.test(rec), 'rec.js は帳に書かない');
+});
+
+test('トップと業種のページには帳の部品を入れない', async () => {
+  const home = read('src/pages/home.mjs');
+  const theme = read('src/pages/theme.mjs');
+  assert.ok(!home.includes("clientLib('hiyari')") && !theme.includes("clientLib('hiyari')"));
 });

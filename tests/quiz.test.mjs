@@ -54,7 +54,7 @@ test('1年の実施記録の表に「1問」の列。各月の行の data-q は�
   const { default: kirokuPage } = await import('../src/pages/kiroku.mjs');
   const html = kirokuPage(ALL_THEMES).html;
   const tbl = html.match(/<table class="pg-t kr-t"[\s\S]*?<\/table>/)?.[0] ?? '';
-  assert.ok(tbl.includes('<th>やること</th><th>1問</th><th>確認</th>'), '「やること」と「確認」のあいだに「1問」');
+  assert.ok(tbl.includes('<th>やること</th><th>1問</th><th>ヒヤリハット</th><th>確認</th>'), '「やること」と「確認」のあいだに「1問」（#176 からその次に「ヒヤリハット」）');
   const rows = [...tbl.matchAll(/<tr data-m="(\d+)"( data-q="([^"]*)")?>([\s\S]*?)<\/tr>/g)];
   assert.equal(rows.length, 12);
   let withQ = 0;
@@ -62,7 +62,7 @@ test('1年の実施記録の表に「1問」の列。各月の行の data-q は�
     const want = ALL_THEMES.filter((t) => t.month === Number(m) && t.quiz).map((t) => t.slug);
     if (want.length) { withQ++; assert.deepEqual((q || '').split(','), want, `${m}月の data-q`); }
     else assert.ok(!q, `${m}月は quiz がないので data-q は空か無い`);
-    assert.equal((inner.match(/<td/g) || []).length, 6, `${m}月の欄の数`);
+    assert.equal((inner.match(/<td/g) || []).length, 7, `${m}月の欄の数`);
   }
   assert.ok(withQ > 0);
   assert.ok(html.includes('function quizStamp('), 'quiz.mjs を export を外して入れる');

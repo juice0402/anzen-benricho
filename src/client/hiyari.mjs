@@ -40,6 +40,11 @@ export function hyCount(list, types) {
   if (n['']) out.push({ t: '', n: n[''] });
   return out;
 }
+// 1年の実施記録の表（#176）：年度 fy のその月 m の件数。4〜12月は fy 年、1〜3月は fy+1 年の記録を日付の年と月でくらべる
+export function hyFyCount(list, fy, m) {
+  var ym = (m >= 4 ? fy : fy + 1) + '-' + (m < 10 ? '0' : '') + m;
+  return list.filter(function (x) { return hyMonth(x.d) === ym; }).length;
+}
 // その3（#148）：月の集計表の紙（A4 1枚）に何行入れるか。字は小さくせず折り返すので、長い記録は行が高くなる
 // 高さは紙の幅を100とした数（cqw）。base.css の .pt-h と同じ数：手書き用の空いた行は 6.4、記録を入れた行（.hy-f）は最小 5・1行 3.5（字 2.5 × 行の間 1.4）＋すき間 1.45
 // cap は列の中に入る字の数：表の幅 86 × 列の幅（.pt-t の %）− すき間 1.85 を字の 2.5 で割ったもの（少しだけ小さく）。場所・何が起きそうだったか・事故の型・対策
