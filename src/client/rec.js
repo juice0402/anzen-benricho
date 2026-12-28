@@ -63,12 +63,17 @@
     var fyT = document.querySelector('.kr-fyt');
     if (fyT) fyT.textContent = String(f);
     var qst = typeof quizLoad === 'function' ? quizLoad() : null;
+    // ヒヤリハット：帳に残した、表の年度のその月の件数（hiyari.mjs を前に入れたときだけ・読むだけ・0件は空欄。#176）
+    var hst = typeof hyLoad === 'function' ? hyLoad() : null;
     tbl.querySelectorAll('tr[data-m]').forEach(function (tr) {
-      var row = recRow(st, f, Number(tr.getAttribute('data-m')));
+      var mo = Number(tr.getAttribute('data-m'));
+      var row = recRow(st, f, mo);
       var tds = tr.querySelectorAll('td');
       row.dates.forEach(function (d, k) { tds[k + 1].textContent = d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : ''; });
       var qs = (tr.getAttribute('data-q') || '').split(',').filter(Boolean);
       if (qst && quizStamp(qst, qs)) tds[4].textContent = '○';
+      var hn = hst ? hyFyCount(hst, f, mo) : 0;
+      if (hn) tds[5].textContent = hn + '件';
       if (row.themes.length) {
         var names = row.themes.map(function (s) { return names0[s] || ''; }).filter(Boolean);
         if (names.length) tr.querySelector('.kr-th').textContent = names.join('・');

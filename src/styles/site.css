@@ -275,12 +275,15 @@ body { background: #fff; }
 .kr-print a { display: inline-block; padding: 8px 0; color: var(--link); }
 .kr-sheet .ps-title { font-size: 5.6cqw; }
 .kr-t { font-size: 2.5cqw; table-layout: fixed; }
-.kr-t th:nth-child(1) { width: 8%; }
-.kr-t th:nth-child(2) { width: 38%; }
-.kr-t th:nth-child(n+3) { width: 12%; }
-.kr-t th:nth-child(6) { width: 8%; }
-.kr-t th:nth-child(7) { width: 10%; }
-.kr-t td:nth-child(6) { text-align: center; }
+/* 列：月・テーマ・掲示・朝礼・やること・1問・ヒヤリハット（#176）・確認。見出しは折り返さないので、ヒヤリハットの分はテーマの列をせばめて折り返す */
+.kr-t th:nth-child(1) { width: 9%; }
+.kr-t th:nth-child(2) { width: 24%; }
+.kr-t th:nth-child(3), .kr-t th:nth-child(4) { width: 10%; }
+.kr-t th:nth-child(5) { width: 13%; }
+.kr-t th:nth-child(6) { width: 7%; }
+.kr-t th:nth-child(7) { width: 19%; }
+.kr-t th:nth-child(8) { width: 8%; }
+.kr-t td:nth-child(6), .kr-t td:nth-child(7) { text-align: center; }
 .kr-t th[scope="row"] { white-space: nowrap; }
 .kr-t thead th { font-size: 2.2cqw; white-space: nowrap; }
 .kr-t td, .kr-t th[scope="row"] { height: 6.6cqw; }
