@@ -50,3 +50,31 @@ export function szPairs(list, rules) {
   if (!out.length) out.push(rules[rules.length - 1].text);
   return out;
 }
+// 置き場の紙に入れる行（#178）：種類ごとに { t: 種類の名前, ns: [呼び名] }。種類は types の並び、呼び名は残した順。表にない種類は出さない
+export function szByType(list, types) {
+  return types.map(function (y) {
+    return { t: y.t, ns: list.filter(function (x) { return x.t === y.k; }).map(function (x) { return x.n; }) };
+  }).filter(function (r) { return r.ns.length; });
+}
+// 紙は A4 1枚のまま：折り返した分も数えて SZ_LINES 行まで（1行 SZ_W 字）。入りきらない呼び名は書かずに rest（件数）で返す
+export var SZ_LINES = 6;
+export var SZ_W = 30;
+export function szSheet(list, types) {
+  var left = SZ_LINES, rest = 0, rows = [];
+  szByType(list, types).forEach(function (r) {
+    var ns = r.ns.slice();
+    var s = '';
+    var h = 0;
+    while (ns.length) {
+      s = r.t + '：' + ns.join('、');
+      h = Math.ceil(s.length / SZ_W);
+      if (h <= left) break;
+      ns.pop();
+    }
+    rest += r.ns.length - ns.length;
+    if (ns.length) { rows.push(s); left -= h; }
+    // 上から順に入れる。入りきらない種類が出たら、その下の種類は入れない
+    if (ns.length < r.ns.length) left = 0;
+  });
+  return { rows: rows, rest: rest };
+}

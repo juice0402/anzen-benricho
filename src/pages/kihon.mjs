@@ -250,7 +250,7 @@ ${foot(p)}
 <p class="s-kicker"><span>${esc(s.kicker[0])}</span><span>${esc(s.kicker[1])}</span></p>
 <p class="s-title">${esc(s.title)}</p>
 <ol class="rules">${s.rules.map(([a, b]) => `<li><div>${esc(a)}<span>${esc(b)}</span></div></li>`).join('')}</ol>
-<table class="kakunin" aria-label="確認欄"><thead><tr><th>確認した日</th><th>名前</th><th>確認した日</th><th>名前</th></tr></thead><tbody>${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(5)}</tbody></table>
+${s.senzai ? '<div class="sz-p" hidden><p class="sz-ph">うちの洗剤<span class="sz-more" hidden></span></p><ul class="sz-pl"></ul></div>\n' : ''}<table class="kakunin" aria-label="確認欄"><thead><tr><th>確認した日</th><th>名前</th><th>確認した日</th><th>名前</th></tr></thead><tbody>${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(5)}</tbody></table>
 <p class="s-foot"><span>${esc(s.foot)}</span><span>${esc(SITE.name)}　${host}</span>${qr(p)}</p>
 </div></div>`;
   } else if (s.kind === 'grid') {

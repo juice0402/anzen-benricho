@@ -10,6 +10,11 @@
   .sheet-in { gap: 2.6cqw !important; padding: 5cqw 6.5cqw 4cqw !important; }
   .rules { gap: 2.4cqw !important; }
   .kakunin th, .kakunin td { height: 5cqw !important; }
+  /* うちの洗剤が入るときは、決まりのすき間をつめて A4 1枚に */
+  .sz-p { font-size: 2.6cqw !important; line-height: 1.2 !important; }
+  .sheet:has(.sz-p:not([hidden])) .rules { gap: .8cqw !important; }
+  .sheet:has(.sz-p:not([hidden])) .rules li { line-height: 1.3 !important; }
+  .sheet:has(.sz-p:not([hidden])) .kakunin td, .sheet:has(.sz-p:not([hidden])) .kakunin th { height: 4.4cqw !important; }
   /* 知識のページ：A4 の紙だけ */
   .np, .ks-ctl { display: none !important; }
   .psheet[hidden] { display: none !important; }
