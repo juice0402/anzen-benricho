@@ -4,7 +4,7 @@
 しょーくんはコードを書かず、ターミナルも使わず、スマホで確認する。開発・運用は Claude が担当する。
 コードを直すときは docs/MAP.md → 検索 → その範囲だけ読む → 変わる所だけ直す（claude/code-rules.md）。
 設計はプロジェクトの資料 `claude/anzen-seisou-tougou-plan.md`（元の設計 `claude/kongetsu-anzen-spec.md`・`claude/seisou-matome-spec.md`）、共通の原則は `claude/site-principles.md`。
-くわしいことは docs/ の `MAP.md`（ファイルの地図）・`shikumi.md`（コーナー・ページごと）・`mihari.md`（見張り）・`merge-ok.md`（マージの印）・`pack.md`（法人パック）・`yomimono-neta.md`（読みもの）・`sodateru.md`（育てる山）・`claude-old.md`（経緯）。全部は読まず、さわる所の節・行だけ読む。
+くわしいことは docs/ の `MAP.md`（ファイルの地図）・`shikumi.md`（コーナー・ページごと）・`mihari.md`（見張り）・`merge-ok.md`（マージの印）・`matome.md`（月の紙のまとめ印刷）・`yomimono-neta.md`（読みもの）・`sodateru.md`（育てる山）・`claude-old.md`（経緯）。全部は読まず、さわる所の節・行だけ読む。
 CLAUDE.md は5,000字くらい（1万字以内）に保つ。経緯・くわしいことは docs/ へ書く。
 
 ## いまの状態（くわしくは各行の先。shikumi は docs/shikumi.md の節）
@@ -28,7 +28,7 @@ CLAUDE.md は5,000字くらい（1万字以内）に保つ。経緯・くわし�
 - 説明文は `src/describe.mjs` でページのデータから作る（全角80〜120文字）。`verify-dist.mjs` が見張る。shikumi「検索結果での見え方」
 - 検索エンジン：sitemap.xml はビルドで作る。本番の公開のたびに変わったページだけを IndexNow で知らせる（`scripts/indexnow.mjs`）。Google は Search Console とサイトマップ。shikumi「検索エンジンへのお知らせ」
 - 自動：本番の作り直し（`deploy.yml`。毎月1日と15日 9:10・毎日 5:41）・出典の点検（`check-sources.yml`。毎週月曜 7:23 と `src/data` を変える PR）・見張り（`mihari.yml`。失敗は終わるたびと3時間ごとに見る。マージの印が動かした公開は終わっても知らせが来ないため。`docs/mihari.md`）・マージの印（`merge-ok.yml`。司令塔が付けるラベル merge-ok、`docs/merge-ok.md`）。出典を足したら PR の check-run の注記で確かめる（WebFetch で開けても GitHub からは 404 の出典がある）。作り直しと出典の点検は shikumi「自動の作り直しと出典の点検」
-- 法人パック `/pack/`：Stripe の鍵は Cloudflare の秘密の設定だけ（`docs/pack.md`）
+- 月の紙をまとめて印刷 `/anzen/<月>/insatsu/`：会社名入りで A4 に。noindex・サイトマップに入れない・広告なし（`docs/matome.md`）
 - 自動で育つしくみ（読みもの書き・育てる山）は、しょーくんが OK したものだけ。shikumi「自動で育つしくみ」
 
 ## サイト作りの方針（しょーくんの方針・10/17）：迷ったら上から順に優先する

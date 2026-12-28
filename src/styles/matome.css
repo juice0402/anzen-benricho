@@ -1,14 +1,4 @@
-/* 法人パック（#82）：/pack/ と /pack/<月>/ だけに入る。紙はいまの掲示・用紙と同じ形。本文は印刷で 10.5pt より小さくしない（2.1cqw ≒ 11pt） */
-.pk-lead { font-size: 15px; }
-.pk-err { font-size: 15px; font-weight: 700; color: var(--red); }
-.pk-toc li { padding: 10px 0; font-size: 15px; }
-.pk-price { font-size: 20px; font-weight: 700; }
-.pk-buy { display: inline-flex; align-items: center; text-decoration: none; }
-.pk-buyrow { display: grid; gap: 8px; justify-items: start; }
-.pk-doc { display: grid; gap: 8px; font-size: 15px; }
-.pk-mihon { max-width: 320px; aspect-ratio: 210 / 148.5; overflow: hidden; border: 1px solid var(--thin); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
-.pk-save { font-size: 15px; font-weight: 700; }
-.pk-mail a { font-size: 15px; display: inline-block; padding: 8px 0; }
+/* 月の紙をまとめて印刷するページ（/anzen/<月>/insatsu/）だけに入る。紙はいまの掲示・用紙と同じ形。本文は印刷で 10.5pt より小さくしない（2.1cqw ≒ 11pt） */
 .pk-ctl .ks-date input { max-width: none; }
 .pk-pick { justify-content: flex-start; }
 .pk-papers { gap: 16px; }

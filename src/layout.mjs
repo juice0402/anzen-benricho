@@ -8,7 +8,6 @@ import { KIHON } from './data/kihon/index.mjs';
 import { YOMIMONO } from './data/yomimono/index.mjs';
 import { KAU_READY } from './data/kau.mjs';
 import { rail } from './rail.mjs';
-import { PACK } from './data/pack.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(SRC, p), 'utf8');
@@ -32,7 +31,7 @@ const minJs = (js) =>
 
 // 見た目は「職場の掲示板」（10/22 しょーくんが3案から決めた）
 export const css = () => minCss(read('styles/base.css') + read('styles/site.css') + read('styles/print.css'));
-// そのページだけの CSS（法人パック #82）。ほかのページには入れない
+// そのページだけの CSS（月の紙のまとめ matome）。ほかのページには入れない
 export const pageCss = (name) => minCss(read(`styles/${name}.css`));
 export const script = (name) => minJs(read(`client/${name}.js`));
 // テストでも使う部品（src/client/<名前>.mjs）を、export を外してページのスクリプトの前に入れる
@@ -67,9 +66,6 @@ const FOOT_LINKS = [
   ['/privacy/', 'プライバシーポリシー'],
   ['/disclaimer/', '免責事項'],
   ...(SITE.contact ? [['/contact/', 'お問い合わせ']] : []),
-  // 法人パック（#82）：本番の支払いリンクが入ってから。表記はいつも
-  ...(PACK.link ? [['/pack/', '法人パック']] : []),
-  ['/tokushoho/', '特定商取引法に基づく表記'],
 ];
 
 export function page({ title, description, path, corner, body, js = '', crumbs = [], ld = [], isHome = false, noAds = false, noindex: forceNoindex = false, ogTitle = '', wide = false, head = '', moreCss = '', feed = false }) {

@@ -57,6 +57,13 @@ export const monthDesc = (m, ts, laws) => {
   return fit([head, ev, law, f], [head, ev, law], [head, ev, f], [head, law, f], [head, ev], [short, ev, f], [short, ev]);
 };
 
+// 月の紙をまとめて印刷するページ：/anzen/<月>/insatsu/
+export const matomeDesc = (m, ts) => {
+  const head = `${m}月の安全衛生テーマ${ts.length}本（${ts.map((t) => t.title).join('・')}）の掲示と朝礼の文、委員会の資料、議事録、実施記録表を、会社名入りでA4に印刷するページです。`;
+  const g = `業種は${GYOSHU.map((x) => x.label).join('、')}からえらびます。`;
+  return fit([head, g], [head]);
+};
+
 // 月ごとのテーマの一覧：/anzen/
 export const monthsDesc = (ms, themes) =>
   fit([

@@ -10,12 +10,12 @@ import { themePath, gyoshuPath, fuda, monthHead, titleHtml, undoLine, yomiBack, 
 import { ALL_THEMES } from '../data/themes.mjs';
 import { qrSvg } from '../qr.mjs';
 import { themeDesc, themeGyoshuDesc } from '../describe.mjs';
-import { packLiMonth } from '../pack-line.mjs';
+import { matomeLi } from '../matome-line.mjs';
 import { kauOfTheme, kauPath } from '../data/kau.mjs';
 import { THEME_KANREN, relKey, relD, MAX_KANREN } from '../data/kanren.mjs';
 
 const seo = (t) => t.seoName || t.title;
-// 続けて準備する（C-027 案A「来月の準備へ」11/12 しょーくん）：来月のテーマ（同じ業種）・この月の号・法人パック（売っている号のとき）
+// 続けて準備する（C-027 案A「来月の準備へ」11/12 しょーくん）：来月のテーマ（同じ業種）・この月の号・月の紙をまとめて印刷
 const nextMonth = (m) => {
   for (let k = 1; k <= 12; k++) {
     const n = ((m - 1 + k) % 12) + 1;
@@ -34,7 +34,7 @@ export const nextLinks = (t, g) => {
 };
 const nextHtml = (t, g) => `<section class="sec paper np" aria-labelledby="nx-h">
 <h2 class="sec-h" id="nx-h">続けて準備する</h2>
-<ul class="krel">${nextLinks(t, g).map((r) => `<li><a href="${r.href}">${esc(r.t)}<span class="ym-d">${esc(r.d)}</span></a></li>`).join('')}${packLiMonth(t.month)}</ul>
+<ul class="krel">${nextLinks(t, g).map((r) => `<li><a href="${r.href}">${esc(r.t)}<span class="ym-d">${esc(r.d)}</span></a></li>`).join('')}${matomeLi(t.month)}</ul>
 </section>`;
 
 // あわせて見る（#100 このテーマを深く）：どの行にも理由の1行（.ym-d）。1ページ5本まで

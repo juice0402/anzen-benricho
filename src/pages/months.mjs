@@ -9,7 +9,7 @@ import { GYOSHU } from '../data/gyoshu.mjs';
 import { HOUREI, houreiPath, fmtDate } from '../data/hourei.mjs';
 import { monthDesc, monthsDesc, quizDesc } from '../describe.mjs';
 import { kauOfMonth, kauPath } from '../data/kau.mjs';
-import { packLineMonth } from '../pack-line.mjs';
+import { matomeLine } from '../matome-line.mjs';
 import { REC_MONTHS } from '../client/rec.mjs';
 
 // 今月の1問（テーマごとに1問）。押すと正解・解説・出典が出る（src/client/quiz.js。月のページでは結果を保存しない・送らない）
@@ -50,7 +50,7 @@ const gidaiHtml = (ts, m) => {
   return `<section class="sec gd-s np" aria-labelledby="gd-h">
 <h2 class="sec-h" id="gd-h">今月の委員会で話すこと</h2>
 ${GD_LEAD}
-${packLineMonth(m)}
+${matomeLine(m)}
 ${gidaiItems(ts)}
 ${GD_NOTE}
 </section>`;

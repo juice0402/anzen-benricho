@@ -15,12 +15,11 @@ import monthPages from '../src/pages/months.mjs';
 import kirokuPage from '../src/pages/kiroku.mjs';
 import yomimonoPages, { feedXml, FEED } from '../src/pages/yomimono.mjs';
 import soroeruPages from '../src/pages/soroeru.mjs';
-import packPages from '../src/pages/pack.mjs';
+import matomePages from '../src/pages/matome.mjs';
 import { PRODUCTS_PATH } from '../src/rakuten.mjs';
 import { SITE } from '../src/site.mjs';
 import { calendarIcs, shikouIcs, shikouTargets } from '../src/koyomi.mjs';
 import { shikouPath } from '../src/data/hourei.mjs';
-import { PACK_ROUTES } from '../src/pack-check.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -41,7 +40,7 @@ const write = (path, html, name) => {
 };
 
 const ctx = { month: MONTH, themes: THEMES, allThemes: themesInOrder(), kaisei: nextKaisei() };
-const pages = [home(ctx), ...gyoshuPages(ctx), ...monthPages(ALL_THEMES, MONTH), kirokuPage(ALL_THEMES), ...ALL_THEMES.flatMap(theme), ...houreiPages(), ...shikakuPages(), ...kihonPages(), ...yomimonoPages(), ...soroeruPages(ALL_THEMES, MONTH, products), ...infoPages(), ...packPages()];
+const pages = [home(ctx), ...gyoshuPages(ctx), ...monthPages(ALL_THEMES, MONTH), kirokuPage(ALL_THEMES), ...ALL_THEMES.flatMap(theme), ...houreiPages(), ...shikakuPages(), ...kihonPages(), ...yomimonoPages(), ...soroeruPages(ALL_THEMES, MONTH, products), ...infoPages(), ...matomePages()];
 
 for (const p of pages) write(p.path, p.html, p.file);
 // AdSense の運営者IDを入れたら ads.txt を置く（Google の決まった書き方）
@@ -58,8 +57,6 @@ for (const h of shikouTargets()) {
 // 読みものの RSS（#106）。読みものがあるときだけ。サイトマップには入れない
 const feed = feedXml();
 if (feed) writeFileSync(join(DIST, FEED.slice(1)), feed);
-// Pages Functions（functions/pack/_middleware.js）を動かすのは /pack/ の下だけ。/pack/ そのものと、ほかのページは静的なまま（#82）
-writeFileSync(join(DIST, '_routes.json'), JSON.stringify(PACK_ROUTES, null, 2) + '\n');
 // 公開したら sitemap.xml（404 はのぞく）。lastmod は作り直した日
 if (SITE.launched) {
   const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
