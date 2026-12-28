@@ -1,5 +1,6 @@
 // うちの洗剤の表（#161）：呼び名と種類を入れて「表に残す」で端末の中だけに残し、下に表（localStorage anzen-senzai-v1。送らない）
 // 部品は senzai.mjs（ページではこのスクリプトの前に入る）。字は textContent で入れる（HTML にしない）
+// 置き場の紙（.sz-p）には種類ごとの呼び名（szSheet。#178）。表と同じときに描き直す
 // 表の下の sz-out に、表の中のまぜると危ない組み合わせ（szPairs。#163）。文は toolData.rules の text のまま
 (function () {
   var tb = document.querySelector('.ktool[data-tool="mazenai"]');
@@ -15,7 +16,24 @@
   var body = tb.querySelector('.sz-body');
   var none = tb.querySelector('.sz-none');
   var out = tb.querySelector('.sz-out');
+  var kami = document.querySelector('.sz-p');
   var store = szLoad();
+  // 紙：0件なら入れ物ごと出さない
+  var paper = function () {
+    if (!kami) return;
+    var r = szSheet(store, td.types);
+    var ul = kami.querySelector('.sz-pl');
+    var more = kami.querySelector('.sz-more');
+    ul.textContent = '';
+    r.rows.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      ul.appendChild(li);
+    });
+    more.textContent = r.rest ? 'ほかの' + r.rest + '件は画面の表で見る' : '';
+    more.hidden = !r.rest;
+    kami.hidden = !r.rows.length;
+  };
   var draw = function () {
     body.textContent = '';
     store.forEach(function (x) {
@@ -47,6 +65,7 @@
     out.hidden = !out.firstChild;
     none.hidden = store.length > 0;
     body.parentNode.parentNode.hidden = !store.length;
+    paper();
   };
   n.addEventListener('input', function () { msg.textContent = ''; });
   t.addEventListener('change', function () { msg.textContent = ''; });

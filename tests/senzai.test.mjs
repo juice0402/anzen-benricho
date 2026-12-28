@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SZ_KEY, SZ_MAX, szPut, szDel, szFull, szPairs } from '../src/client/senzai.mjs';
+import { SZ_KEY, SZ_MAX, szPut, szDel, szFull, szPairs, szByType, szSheet, SZ_LINES, SZ_W } from '../src/client/senzai.mjs';
 import kihonPages from '../src/pages/kihon.mjs';
 import { KIHON } from '../src/data/kihon/index.mjs';
 import { tool } from '../src/pages/kihon-tools.mjs';
@@ -143,4 +143,39 @@ test('組み合わせの画面：表の下の sz-out に textContent で入れ�
   const js = read('src/client/senzai.js');
   assert.match(js, /szPairs\(store, td\.rules\)/);
   assert.match(js, /w\.textContent = s/);
+});
+
+// 置き場の紙に、うちの洗剤を入れる（#178）
+const types = p.toolData.types;
+test('紙の行：種類は types の並び・同じ種類の呼び名は残した順・表にない種類は出さない・0件なら空', () => {
+  const s = mk(['床', 'alkali'], ['カビ取り', 'enso'], ['トイレ', 'san'], ['漂白剤', 'enso']);
+  assert.deepEqual(szByType(s, types), [{ t: '塩素系', ns: ['カビ取り', '漂白剤'] }, { t: '酸性タイプ', ns: ['トイレ'] }, { t: 'アルカリ性', ns: ['床'] }]);
+  assert.deepEqual(szSheet(s, types), { rows: ['塩素系：カビ取り、漂白剤', '酸性タイプ：トイレ', 'アルカリ性：床'], rest: 0 });
+  assert.deepEqual(szByType([], types), []);
+  assert.deepEqual(szSheet([], types), { rows: [], rest: 0 });
+});
+
+test('紙の行：折り返しも数えて6行まで。書いた呼び名と、ほかの◯件を足すと全部の数', () => {
+  assert.equal(SZ_LINES, 6);
+  for (const name of [(i) => `洗剤${i}`, (i) => `長い名前の洗剤の呼び名のためし${i}`, () => 'あ'.repeat(20)]) {
+    let s = [];
+    for (let i = 0; i < 30; i++) s = szPut(s, { n: name(i), t: keys[i % keys.length] }, keys);
+    const r = szSheet(s, types);
+    assert.ok(r.rows.length > 0);
+    assert.ok(r.rows.reduce((n, x) => n + Math.ceil(x.length / SZ_W), 0) <= SZ_LINES);
+    const shown = r.rows.reduce((n, x) => n + x.split('、').length, 0);
+    assert.ok(r.rest > 0);
+    assert.equal(shown + r.rest, 30);
+  }
+});
+
+test('紙の入れ物：まぜないのページの紙に hidden で1つ・決まりと確認欄のあいだ。ほかの知識のページにはない', () => {
+  for (const x of kihonPages()) {
+    const n = x.html.split('<div class="sz-p"').length - 1;
+    assert.equal(n, x.path === '/kagaku/mazenai/' ? 1 : 0, x.path);
+  }
+  const html = kihonPages().find((x) => x.path === '/kagaku/mazenai/').html;
+  const i = html.indexOf('<div class="sz-p" hidden>');
+  assert.ok(html.indexOf('<ol class="rules">') < i && i < html.indexOf('<table class="kakunin"'));
+  assert.match(read('src/client/senzai.js'), /li\.textContent = s/);
 });

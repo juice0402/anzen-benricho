@@ -374,7 +374,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-09）
 
-### [ ] 洗剤をまぜない：うちの洗剤の表（その3：置き場の紙に、うちの洗剤を入れる）
+### [x] 洗剤をまぜない：うちの洗剤の表（その3：置き場の紙に、うちの洗剤を入れる）（#178）
 - やること：`/kagaku/mazenai/` の掲示の紙（src/pages/kihon.mjs の sheetBlock の `kind: 'poster'`・`.sheet`）の決まり（ol.rules）と確認欄（table.kakunin）のあいだに、うちの洗剤の表（localStorage `anzen-senzai-v1`・#161）に残した洗剤を「種類：呼び名、呼び名」の形で、種類ごとに1行ずつ入れる（見出しの1行は「うちの洗剤」）。種類の並びは toolData.types の並び、同じ種類の中は表に残した順。入れる場所の空の入れ物は、データ src/data/kihon/mazenai.mjs の sheet に、なくてもよい欄 `senzai: true` を足し、sheetBlock の poster が `s.senzai` のときだけ hidden で出す（いま poster の紙は mazenai だけだが、あとで足す poster のページに出ないように欄で分ける）。字を入れるのは src/client/senzai.js（表を描く draw のあとに紙も描き直す）。種類ごとの行を作る関数は src/client/senzai.mjs に足す（例 `szByType(list, types)`）。記録を新しく保存しない（読むだけ）
 - 順番：「洗剤をまぜない：うちの洗剤の表（その2：危ない組み合わせを出す）」のあと（同じ senzai.mjs・senzai.js・tests/senzai.test.mjs をさわる。マージ待ちなら、そのブランチの上に積み、PR の本文に「#◯ のあとにマージ」。その2がまだ PR になっていなければ、この項目は取らずに止める）
 - できあがりの条件：`npm run check` が緑。tests/senzai.test.mjs に、szByType が種類の並び（types の並び）で行を出す・同じ種類の呼び名は残した順で「、」でつなぐ・表にない種類の行は出さない・0件なら空、を足した。tests/kihon.test.mjs（か senzai.test.mjs）に、/kagaku/mazenai/ の dist の紙に入れ物が hidden で1つある・ほかの知識のページの dist には入れ物がない、を足した。Playwright で表に3件（2種類）残して開くと紙に2行入り、1件消すと紙も変わる。呼び名に `<b>` などを入れても HTML にならない（textContent）。印刷は A4 1枚のまま（Playwright で、表が0件・30件〔全部ちがう種類に分けられるだけ分けたもの〕の2つを PDF にしてページ数を数える）。スマホ（390×660）とパソコン（1280×800）のスクショ（画面と印刷の PDF の1ページめ）を並べて1枚にし、claude/site-principles.md の「使わないもの」と照らした
