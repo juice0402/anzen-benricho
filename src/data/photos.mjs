@@ -55,6 +55,7 @@ export const PHOTO = {
   'ym-yubisashi-touch-call': '工場の操作盤に並んだ、緑と赤の押しボタンと計器',
   'ym-hiyari-atsumaranai': '事務所の壁に掛けた、白紙の用紙をはさんだクリップボードとペン',
   'ym-kaisei-2027-04': '事務所の机に並べた、白い封筒と白いボトル',
+  'ym-stress-check-junbi': '小さな事務所の机に置いた封をした白い封筒と閉じたファイル',
   'ym-kasuhara-mise': '開店前の小さなお店のレジカウンターと、そばに置いた電話機',
 };
 export const photoBase = (k) => `/img/photo/${k}`;
