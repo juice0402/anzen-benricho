@@ -5,6 +5,7 @@
 // 冬の運動は、雪の多い地域の労働局がそれぞれ行う（北海道 12/1〜3/31、山形・青森・北陸信越5局・富山など 12/1〜2/28）。名前と期間は局ごとにちがう
 // 2026-10-26 出典の点検（Issue #8）：相模原署は令和6年度の冬の版に、静岡局（令和8年7月）は消えたので広島北署・亀戸署・新見署の資料に（入口や手洗い場のマット・すべりにくい靴。GitHub から開けるのを確かめた）、東京局の食品の資料は令和8年4月改定の版に差しかえた。やることの吸水マットは資料にあわせて「マット」に
 // 2026-10-27：ポスター（Canva・案B）を4業種ぶん public/poster/2027-01/ に置いた。決まりの文字はこのデータから
+// 2026-12-30（#181）出典の点検：松本署の令和7年度の資料（返事 404）を令和8年度の冬季無災害運動のリーフレット（ポケットに手を入れたまま歩かない）に、長野局の令和5年12月の資料（返事 404）を令和8年11月のリーフレットに差しかえた
 
 export const TENTOU = {
   slug: 'tentou',
@@ -42,7 +43,7 @@ export const TENTOU = {
   faqSrc: [
     { t: '職場のあんぜんサイト 冬季における転倒防止対策（小さな歩幅で靴の裏全体を地面に付けて歩く）', u: 'https://anzeninfo.mhlw.go.jp/information/tentou1501_28.html', c: '2026-11-25' },
     { t: '富山労働局 令和7年度「冬季無災害運動」（ポケットに手を入れて歩かない）', u: 'https://jsite.mhlw.go.jp/toyama-roudoukyoku/news_topics/oshirase/R06toukimusaigai_00003.html', c: '2026-11-22' },
-    { t: '松本労働基準監督署 令和7年度冬季労働災害防止運動（ポケットに手を入れたまま歩かない）', u: 'https://jsite.mhlw.go.jp/nagano-roudoukyoku/content/contents/R7_toukirousaiboushi-leaflet_matsumoto.pdf', c: '2026-11-22' },
+    { t: '松本労働基準監督署 令和8年度冬季無災害運動（ポケットに手を入れたまま歩かない）', u: 'https://jsite.mhlw.go.jp/nagano-roudoukyoku/content/contents/R8_toukirousaiboushi-leaflet_matsumoto.pdf', c: '2026-12-30' },
   ],
   gyoshu: [
     {
@@ -126,7 +127,7 @@ export const TENTOU = {
         '転んだ所やヒヤリとした所を構内の地図に書き、休憩所に貼って知らせる',
       ],
       src: [
-        { t: '長野労働局 転ばぬ先の「靴選び」と「凍結防止」を（令和5年12月。冬の転倒は屋外の通路・駐車場に多い・凍りやすい所は夜の照明を明るく・危険マップ）', u: 'https://jsite.mhlw.go.jp/nagano-roudoukyoku/content/contents/touki_tentousaigaiboushi-leaflet202312.pdf' },
+        { t: '長野労働局 冬季の転倒災害防止のリーフレット（令和8年11月。屋外の通路や駐車場の危険マップ・凍りやすい所は夜の照明を明るく・滑りにくい靴・入口にマット）', u: 'https://jsite.mhlw.go.jp/nagano-roudoukyoku/content/contents/toukisaigai-leaflet20261127.pdf' },
         { t: '神奈川労働局 プロジェクト神奈川（転倒の起きる場面：雨や夜露でぬれた床・照明不足・荷物の持ち方と両手を空ける工夫）', u: 'https://jsite.mhlw.go.jp/kanagawa-roudoukyoku/content/contents/002808213.pdf' },
         { t: '職場のあんぜんサイト ヒヤリ・ハット事例 冷蔵庫内で運搬作業中、床に堆積していた霜で滑り転倒しそうになった', u: 'https://anzeninfo.mhlw.go.jp/hiyari/hiy_0351.html' },
       ],
