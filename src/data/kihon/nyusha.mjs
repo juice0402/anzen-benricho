@@ -1,3 +1,4 @@
+// 2026-12-30（#181）出典の点検：新潟労働局のパートの健診のリーフレット（返事 404）を厚労省のパートの健康管理の資料（4分の3以上は義務・2分の1以上は望ましい・費用）に差しかえた
 export default {
   slug: 'nyusha',
   path: '/kihon/nyusha/',
@@ -44,7 +45,7 @@ export default {
     src: [
       { t: '大阪労働局 健康診断のパンフレット（2022年10月。期間・4分の3・2分の1は望ましい。平成26年7月24日基発0724第2号）', u: 'https://jsite.mhlw.go.jp/osaka-roudoukyoku/content/contents/001245875.pdf' },
       { t: '静岡労働局 常時使用する短時間労働者とは（平成26年通達の抜粋。特定業務は6か月。年の表示なし）', u: 'https://jsite.mhlw.go.jp/shizuoka-roudoukyoku/content/contents/002012121.pdf' },
-      { t: '新潟労働局 パートタイム労働者の健康診断のリーフレット（2015年3月。4分の3以上は義務・2分の1以上は望ましい）', u: 'https://jsite.mhlw.go.jp/niigata-roudoukyoku/content/contents/29.3.7parttimekenshin.pdf' },
+      { t: '厚生労働省 パートタイム労働者の健康管理の手引き（4分の3以上は定期健診の義務・2分の1以上は望ましい・費用は事業者）', u: 'https://www.mhlw.go.jp/file/06-Seisakujouhou-11650000-Shokugyouanteikyokuhakenyukiroudoutaisakubu/kenkoukanri-h27.pdf' },
       { t: '厚労省 労働安全衛生法に基づく健康診断のリーフレット（2026年4月。1年以上・4分の3以上）', u: 'https://www.mhlw.go.jp/content/001696789.pdf' },
     ],
   },
@@ -132,7 +133,7 @@ export default {
     { t: '厚労省 基発0428第9号（2026年4月28日。2027年4月1日から雇入時の健康診断に血清クレアチニン検査）', u: 'https://www.mhlw.go.jp/content/001700009.pdf' },
     { t: '大阪労働局 健康診断等を実施（2022年10月。短時間労働者の基準・直前か直後・報告不要・5年保存）', u: 'https://jsite.mhlw.go.jp/osaka-roudoukyoku/content/contents/001245875.pdf' },
     { t: '静岡労働局 常時使用する短時間労働者とは（平成26年通達の抜粋。特定業務は6か月。年の表示なし）', u: 'https://jsite.mhlw.go.jp/shizuoka-roudoukyoku/content/contents/002012121.pdf' },
-    { t: '新潟労働局 パートタイム労働者の健康診断を実施（2015年3月。4分の3・2分の1・費用）', u: 'https://jsite.mhlw.go.jp/niigata-roudoukyoku/content/contents/29.3.7parttimekenshin.pdf' },
+    { t: '厚生労働省 パートタイム労働者の健康管理の手引き（4分の3以上は定期健診の義務・2分の1以上は望ましい・費用は事業者）', u: 'https://www.mhlw.go.jp/file/06-Seisakujouhou-11650000-Shokugyouanteikyokuhakenyukiroudoutaisakubu/kenkoukanri-h27.pdf' },
     { t: '厚労省 健康診断の費用は労働者と使用者のどちらが負担するものか', u: 'https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/roudoukijun/faq/1.html' },
   ],
   checked: '2026-10-23',

@@ -29,6 +29,7 @@
 // 書かなかったこと：火花が何m飛ぶか・何度になるか（題名を確かめられない資料1つだけ）。安衛則第285条（中身を確かめられなかった）。全国の工場火災の数（公的な資料なし）。
 //   ごみ置き場をためこまない・夜に出さない（家向けの資料だけで、夜間清掃のごみ出しとぶつかる）。グリスフィルターの掃除の回数の目安（資料なし）。北海道・青森・秋田の運動の時期のずれ（今年は未確認）
 // 2026-10-27：ポスター（Canva・案B）を4業種ぶん public/poster/2026-11/ に置いた。決まりの文字はこのデータから
+// 2026-12-30（#181）出典の点検：埼玉県のページ（返事 404）を北九州市消防局の令和8年秋季のページ（11月9日〜15日・標語）に、札幌市の条例33条の PDF（返事 404）を福岡市の火災予防条例28条（作業中の防火管理）に差しかえた
 export const KASAI = {
   slug: 'kasai',
   month: 11,
@@ -57,7 +58,7 @@ export const KASAI = {
   ],
   common: [
     { t: '消防庁 令和8年秋季全国火災予防運動の実施について（令和8年9月。11月9日〜15日）', u: 'https://www.fdma.go.jp/laws/tutatsu/items/2026_09_07_yobo1.pdf' },
-    { t: '埼玉県 令和8年秋季全国火災予防運動（11月9日〜15日・全国統一防火標語）', u: 'https://www.pref.saitama.lg.jp/a0404/kasaiyobou/2026akinokasaiyobou.html' },
+    { t: '北九州市消防局 令和8年秋季全国火災予防運動（11月9日〜15日・全国統一防火標語）', u: 'https://www.city.kitakyushu.lg.jp/shoubou/14000008.html' },
     { t: '消防庁 令和6年における火災の状況（確定値。火災37,141件・放火と放火の疑い3,904件）', u: 'https://www.fdma.go.jp/pressrelease/statistics/items/cfff9e3173795eb802e15902ab9b9a348f3259ad.pdf' },
   ],
   note: '消防法や火災予防条例の決まりは、建物の使い方や人数、物の量で変わります。迷うときは消防署に確認します。',
@@ -161,7 +162,7 @@ export const KASAI = {
         { t: '東京消防庁 数字で見る令和7年中の東京消防庁管内の災害動向等（工場・作業場76件）', u: 'https://www.tfd.metro.tokyo.lg.jp/content/000113002.pdf' },
         { t: '職場のあんぜんサイト ヒヤリ・ハット事例（アーク溶接の火花で作業服に火がつき、やけどしそうになった）', u: 'https://anzeninfo.mhlw.go.jp/hiyari/hiy_0470.html' },
         { t: '消防庁 作業中の防火管理に対する注意喚起について（令和7年6月。火花の作業の消火の準備・不燃材・監視）', u: 'https://www.fdma.go.jp/laws/tutatsu/items/65d014c3a171654e72aa46855b46d288f2218c03.pdf' },
-        { t: '札幌市 火災予防条例 第33条 作業中の防火管理（まわりの可燃物を除く・不燃材で遮る・作業後に残り火を点検）', u: 'https://www.city.sapporo.jp/shobo/yobo/jorei/documents/044-33jyo.pdf' },
+        { t: '福岡市 火災予防条例 第28条 作業中の防火管理（可燃物のそばで溶接などをしない・不燃材料で遮る・可燃物を除く・作業後に点検）', u: 'https://www.city.fukuoka.lg.jp/d1w_reiki/reiki_honbun/q003RG00000988.html?id=j47' },
         { t: 'NITE 製品評価技術基盤機構 真夏の油断が火を招く（2025年7月。油やワックスをふいた布の自然発火）', u: 'https://www.nite.go.jp/data/000158361.pdf' },
         { t: 'NITE 製品評価技術基盤機構 塗料をしみこませたウエスの自然発火（2007年6月）', u: 'https://www.nite.go.jp/data/000005035.pdf' },
         { t: '横浜市 許可や届出が必要な危険物の量（指定数量の5分の1以上は届出・指定数量以上は許可）', u: 'https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/kasaisonae/mijika/kyoka-todokede.html' },
